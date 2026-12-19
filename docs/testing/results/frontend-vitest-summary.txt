@@ -1,17 +1,17 @@
-Frontend unit/component suite (Vitest 5 + React Testing Library + jsdom) - final regression (Goal 11)
+Frontend unit/component suite (Vitest 5 + React Testing Library + jsdom) - FINAL regression (Goal 13)
 Command: cd frontend; npm test
 
- ✓ src/utils/useIsMobile.test.tsx (1 test) 29ms
- ✓ src/utils/animeUtils.test.ts (4 tests) 12ms
- ✓ src/context/AuthContext.test.tsx (3 tests) 154ms
- ✓ src/utils/watchListUtils.test.ts (2 tests) 5ms
- ✓ src/services/apiTypes.test.ts (2 tests) 5ms
- ✓ src/components/PageLayout.test.tsx (2 tests) 224ms
- ✓ src/components/AnimeCard.test.tsx (3 tests) 662ms
- ✓ src/pages/admin/Dashboard.test.tsx (1 test) 831ms
- ✓ src/components/AnimeCardProgress.test.tsx (3 tests) 773ms
- ✓ src/components/LoginModal.test.tsx (2 tests) 1486ms
+ ✓ src/context/AuthContext.test.tsx (3 tests) 44ms
+ ✓ src/utils/useIsMobile.test.tsx (1 test) 15ms
+ ✓ src/utils/animeUtils.test.ts (4 tests) 4ms
+ ✓ src/services/apiTypes.test.ts (2 tests) 4ms
+ ✓ src/utils/watchListUtils.test.ts (2 tests) 4ms
+ ✓ src/components/AnimeCard.test.tsx (3 tests) 826ms
+ ✓ src/components/PageLayout.test.tsx (2 tests) 240ms
+ ✓ src/components/LoginModal.test.tsx (2 tests) 1256ms
+ ✓ src/pages/admin/Dashboard.test.tsx (1 test) 1107ms
+ ✓ src/components/AnimeCardProgress.test.tsx (3 tests) 1007ms
  Test Files  10 passed (10)
       Tests  23 passed (23)
-   Duration  28.10s (import 70%, environment 19%, setup 8%, tests 3%)
+   Duration  27.39s (import 82%, environment 11%, tests 4%, setup 3%)
 RESULT | TEST_EXIT=0

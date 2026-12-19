@@ -1,20 +1,20 @@
-Frontend E2E suite against Docker Compose deployment (http://127.0.0.1:8088)
+Frontend E2E suite against Docker Compose deployment (http://127.0.0.1:8088) - FINAL regression (Goal 13)
 Command: E2E_BASE_URL=http://127.0.0.1:8088 E2E_API_BASE_URL=http://127.0.0.1:8088/api npx playwright test
 Projects: pc (1440x900), mobile (390x844); DB: MySQL container (seed, then reset)
 
 Running 12 tests using 1 worker
-  ok  1 [pc] › e2e\admin-flows.spec.ts:22:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (2.7s)
+  ok  1 [pc] › e2e\admin-flows.spec.ts:22:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (2.1s)
   -   2 [pc] › e2e\admin-flows.spec.ts:82:5 › 管理后台 › 手机端管理后台应急操作：禁用/启用用户、隐藏/删除评论（TC-30）
-  ok  3 [pc] › e2e\admin-flows.spec.ts:154:5 › 管理后台 › 管理员重置用户密码并调整角色（TC-22 UI） (4.0s)
+  ok  3 [pc] › e2e\admin-flows.spec.ts:154:5 › 管理后台 › 管理员重置用户密码并调整角色（TC-22 UI） (5.0s)
   ok  4 [pc] › e2e\user-flows.spec.ts:12:5 › 用户端核心流程 › 首页、本季新番、搜索与详情双端可用且无横向溢出（TC-28/TC-29） (1.6s)
-  ok  5 [pc] › e2e\user-flows.spec.ts:58:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (3.4s)
-  ok  6 [pc] › e2e\user-flows.spec.ts:125:5 › 用户端核心流程 › 个人中心上传头像并持久化（TC-07 UI） (3.2s)
-  ok  7 [mobile] › e2e\admin-flows.spec.ts:22:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (2.3s)
-  ok  8 [mobile] › e2e\admin-flows.spec.ts:82:5 › 管理后台 › 手机端管理后台应急操作：禁用/启用用户、隐藏/删除评论（TC-30） (6.4s)
-  ok  9 [mobile] › e2e\admin-flows.spec.ts:154:5 › 管理后台 › 管理员重置用户密码并调整角色（TC-22 UI） (6.6s)
+  ok  5 [pc] › e2e\user-flows.spec.ts:58:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (4.2s)
+  ok  6 [pc] › e2e\user-flows.spec.ts:125:5 › 用户端核心流程 › 个人中心上传头像并持久化（TC-07 UI） (2.9s)
+  ok  7 [mobile] › e2e\admin-flows.spec.ts:22:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (2.4s)
+  ok  8 [mobile] › e2e\admin-flows.spec.ts:82:5 › 管理后台 › 手机端管理后台应急操作：禁用/启用用户、隐藏/删除评论（TC-30） (6.3s)
+  ok  9 [mobile] › e2e\admin-flows.spec.ts:154:5 › 管理后台 › 管理员重置用户密码并调整角色（TC-22 UI） (5.1s)
   ok 10 [mobile] › e2e\user-flows.spec.ts:12:5 › 用户端核心流程 › 首页、本季新番、搜索与详情双端可用且无横向溢出（TC-28/TC-29） (2.8s)
-  ok 11 [mobile] › e2e\user-flows.spec.ts:58:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (6.4s)
-  ok 12 [mobile] › e2e\user-flows.spec.ts:125:5 › 用户端核心流程 › 个人中心上传头像并持久化（TC-07 UI） (3.5s)
+  ok 11 [mobile] › e2e\user-flows.spec.ts:58:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (5.9s)
+  ok 12 [mobile] › e2e\user-flows.spec.ts:125:5 › 用户端核心流程 › 个人中心上传头像并持久化（TC-07 UI） (4.2s)
   1 skipped
-  11 passed (44.9s)
+  11 passed (44.6s)
 RESULT | DEPLOY_E2E_EXIT=0

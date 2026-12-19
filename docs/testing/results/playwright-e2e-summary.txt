@@ -1,4 +1,4 @@
-Frontend E2E suite (Playwright 1.66 + Microsoft Edge) - final regression (Goal 11)
+Frontend E2E suite (Playwright 1.66 + Microsoft Edge) - FINAL local regression (Goal 13)
 Command: powershell -ExecutionPolicy Bypass -File scripts\run-e2e.ps1 -SkipBackendBuild
 Projects: pc (1440x900), mobile (390x844); DB: throwaway anicomgo_e2e_test
 
@@ -6,20 +6,20 @@ Projects: pc (1440x900), mobile (390x844); DB: throwaway anicomgo_e2e_test
 [e2e] backend healthy: http://127.0.0.1:8080
 [e2e] Vite ready: http://127.0.0.1:5173
 Running 12 tests using 1 worker
-  ok  1 [pc] › e2e\admin-flows.spec.ts:22:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (4.8s)
+  ok  1 [pc] › e2e\admin-flows.spec.ts:22:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (3.5s)
   -   2 [pc] › e2e\admin-flows.spec.ts:82:5 › 管理后台 › 手机端管理后台应急操作：禁用/启用用户、隐藏/删除评论（TC-30）
-  ok  3 [pc] › e2e\admin-flows.spec.ts:154:5 › 管理后台 › 管理员重置用户密码并调整角色（TC-22 UI） (5.9s)
-  ok  4 [pc] › e2e\user-flows.spec.ts:12:5 › 用户端核心流程 › 首页、本季新番、搜索与详情双端可用且无横向溢出（TC-28/TC-29） (2.6s)
-  ok  5 [pc] › e2e\user-flows.spec.ts:58:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (5.9s)
-  ok  6 [pc] › e2e\user-flows.spec.ts:125:5 › 用户端核心流程 › 个人中心上传头像并持久化（TC-07 UI） (4.4s)
-  ok  7 [mobile] › e2e\admin-flows.spec.ts:22:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (4.1s)
-  ok  8 [mobile] › e2e\admin-flows.spec.ts:82:5 › 管理后台 › 手机端管理后台应急操作：禁用/启用用户、隐藏/删除评论（TC-30） (8.6s)
-  ok  9 [mobile] › e2e\admin-flows.spec.ts:154:5 › 管理后台 › 管理员重置用户密码并调整角色（TC-22 UI） (8.2s)
-  ok 10 [mobile] › e2e\user-flows.spec.ts:12:5 › 用户端核心流程 › 首页、本季新番、搜索与详情双端可用且无横向溢出（TC-28/TC-29） (4.0s)
-  ok 11 [mobile] › e2e\user-flows.spec.ts:58:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (7.9s)
-  ok 12 [mobile] › e2e\user-flows.spec.ts:125:5 › 用户端核心流程 › 个人中心上传头像并持久化（TC-07 UI） (5.2s)
+  ok  3 [pc] › e2e\admin-flows.spec.ts:154:5 › 管理后台 › 管理员重置用户密码并调整角色（TC-22 UI） (5.2s)
+  ok  4 [pc] › e2e\user-flows.spec.ts:12:5 › 用户端核心流程 › 首页、本季新番、搜索与详情双端可用且无横向溢出（TC-28/TC-29） (2.4s)
+  ok  5 [pc] › e2e\user-flows.spec.ts:58:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (4.6s)
+  ok  6 [pc] › e2e\user-flows.spec.ts:125:5 › 用户端核心流程 › 个人中心上传头像并持久化（TC-07 UI） (3.9s)
+  ok  7 [mobile] › e2e\admin-flows.spec.ts:22:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (2.1s)
+  ok  8 [mobile] › e2e\admin-flows.spec.ts:82:5 › 管理后台 › 手机端管理后台应急操作：禁用/启用用户、隐藏/删除评论（TC-30） (7.9s)
+  ok  9 [mobile] › e2e\admin-flows.spec.ts:154:5 › 管理后台 › 管理员重置用户密码并调整角色（TC-22 UI） (7.1s)
+  ok 10 [mobile] › e2e\user-flows.spec.ts:12:5 › 用户端核心流程 › 首页、本季新番、搜索与详情双端可用且无横向溢出（TC-28/TC-29） (2.9s)
+  ok 11 [mobile] › e2e\user-flows.spec.ts:58:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (6.5s)
+  ok 12 [mobile] › e2e\user-flows.spec.ts:125:5 › 用户端核心流程 › 个人中心上传头像并持久化（TC-07 UI） (4.6s)
   1 skipped
-  11 passed (1.1m)
+  11 passed (52.9s)
 [e2e] Playwright exit code: 0
 [e2e] cleanup done
 RESULT | E2E_EXIT=0

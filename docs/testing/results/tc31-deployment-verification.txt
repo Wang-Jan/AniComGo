@@ -12,7 +12,7 @@ PASS | /api/animes reverse proxy with query params | total=5
 PASS | /api/animes/3 returns related data
 PASS | /gallery static image served by Nginx | bytes=309100
 PASS | /api/auth/login via Nginx
-PASS | POST /api/upload via Nginx returns /uploads URL | url=/uploads/common/2026/6c263855-e825-4ed1-a8cb-8b39214babac.jpg
+PASS | POST /api/upload via Nginx returns /uploads URL | url=/uploads/common/2026/bc933127-09d6-486c-a96d-80c14651b88e.jpg
 PASS | Uploaded image served by Nginx /uploads/ | bytes=309100
 PASS | Missing upload returns 404 from Nginx | http=404
 === TC-31 summary: failures=0 ===
