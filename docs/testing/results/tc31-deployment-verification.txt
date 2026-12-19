@@ -1,0 +1,19 @@
+=== TC-31 deployment verification: http://127.0.0.1:8088 ===
+PASS | Nginx entry /healthz returns 200
+PASS | /api/health proxied to backend | status=UP, database=UP, redis=UP
+PASS | MySQL and Valkey containers healthy
+PASS | GET / returns SPA index
+PASS | SPA deep link /anime/1 returns index.html
+PASS | SPA deep link /season returns index.html
+PASS | SPA deep link /search?q=%E8%8A%99%E8%8E%89%E8%8E%B2 returns index.html
+PASS | SPA deep link /admin/users returns index.html
+PASS | SPA deep link /profile returns index.html
+PASS | /api/animes reverse proxy with query params | total=5
+PASS | /api/animes/3 returns related data
+PASS | /gallery static image served by Nginx | bytes=309100
+PASS | /api/auth/login via Nginx
+PASS | POST /api/upload via Nginx returns /uploads URL | url=/uploads/common/2026/6c263855-e825-4ed1-a8cb-8b39214babac.jpg
+PASS | Uploaded image served by Nginx /uploads/ | bytes=309100
+PASS | Missing upload returns 404 from Nginx | http=404
+=== TC-31 summary: failures=0 ===
+RESULT | TC-31 PASS

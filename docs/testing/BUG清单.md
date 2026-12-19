@@ -116,11 +116,13 @@
 | T-04 | `scripts/run-e2e.ps1` 中 PowerShell 字符串 `$dbName?useUnicode` 被解析为变量名，导致 `DB_URL` 缺库名 | 改为 `${dbName}?useUnicode...`；健康检查增加 `status=UP` 与种子计数输出 |
 | T-05 | E2E 辅助函数未处理 PC 头像下拉菜单中的“个人中心”；手机用户状态断言与按钮文案存在竞态；Vitest 中卡片外层 button 与 `+1 话` 按钮角色重名 | 增加 PC 下拉菜单导航分支；等待按钮文案切换；改用 `.progress-row button` 定位 |
 | T-06 | 目标 11 新增 TC-07 用例的图片路径误用 `testInfo.config.rootDir`（指向 e2e 目录）；成功提示 locator 在快速 PC 运行时同时匹配“注册成功”和“头像上传成功” | 路径改为 `process.cwd()/public/gallery/anime/frieren.jpg`；成功提示限定 `hasText: '头像上传'` |
+| T-07 | 目标 12 `verify.ps1` 中内联中文标题字面量在 Windows PowerShell 5.1 下因脚本 UTF-8 无 BOM 被按 ANSI 解析，导致语法错误 | 断言改为 `id=3` + `posterUrl` 匹配 `/gallery/`，脚本保持 ASCII-only，PS5.1/PS7 均可运行 |
+| T-08 | 目标 12 `verify.ps1` 使用 `$home = Invoke-WebRequest ...`，与 PowerShell 只读自动变量 `$HOME` 冲突导致运行时异常 | 变量重命名为 `$homePage` |
 
 ## 4. 未关闭缺陷与风险
 
 - **未关闭产品缺陷**：0 项。
 - **遗留风险**：
-  1. TC-31（生产部署深链刷新、`/api` 反代、`/uploads`）依赖目标 12 的 Docker Compose + Nginx 部署，尚未执行。
-  2. Redis 停服降级场景目前采用目标 7 手工实测记录 + 单元测试覆盖异常处理，尚未做“停服状态下全量 E2E”自动化（避免影响同机其他测试）。
-  3. 测试环境依赖本机 MySQL 8 与 WSL Valkey，没有独立 CI 流水线；`scripts/run-e2e.ps1` 已统一管理临时库与进程生命周期。
+  1. Redis 停服降级场景目前采用目标 7 手工实测记录 + 单元测试覆盖异常处理，尚未做“停服状态下全量 E2E”自动化（避免影响同机其他测试）；Compose 部署中通过 `/api/health` 验证 `redis=UP`。
+  2. 测试与部署环境依赖本机 MySQL 8 / WSL Valkey / WSL Docker Engine 与本机 Edge，没有独立 CI 流水线；`scripts/run-e2e.ps1` 与 `deploy/scripts/deploy.ps1` 已统一管理临时库、进程与容器生命周期。
+  3. Docker Compose 依赖 WSL 的镜像加速配置与 keepalive/`vmIdleTimeout`；首次初始化后修改 `schema.sql`/`seed.sql` 需使用 `deploy.ps1 -Action reset` 清空数据卷重建。部署验收（TC-31）已于目标 12 通过（16/16），无未关闭部署缺陷。

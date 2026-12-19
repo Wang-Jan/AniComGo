@@ -6,7 +6,7 @@
 - 测试环境：Windows 11 + JDK 25（字节码 17）+ Maven 3.8.9 + MySQL 8.0.44 + Valkey 7.2.14（WSL2 Ubuntu 24.04）+ Node 24.24.0 + Microsoft Edge（最新版）+ Vite 8 / React 19 / Ant Design 6
 - 层级说明：U=单元测试；I=接口/集成测试；E=端到端；V=双端页面验收（PC 1440×900 / 手机 390×844）
 - 自动化位置：后端 `backend/src/test/`；前端单元/组件 `frontend/src/**/*.test.{ts,tsx}`；E2E `frontend/e2e/`；结果归档 `docs/testing/results/`
-- 最终结论：**33 项通过 / 0 项失败 / 1 项待执行（TC-31 依赖目标 12 部署环境）**
+- 最终结论：**34 项通过 / 0 项失败 / 0 项待执行**（TC-31 已于目标 12 部署后完成验收）
 
 | 编号 | 用例名称 | 模块/FR | 层级/端别 | 前置条件与主要步骤 | 预期结果 | 实际结果 | 结论 | 证据 / BUG |
 |---|---|---|---|---|---|---|---|---|
@@ -40,7 +40,7 @@
 | TC-28 | PC 1440×900 核心流程与无横向溢出 | M-09 / NFR-03 | V PC | Playwright `pc` 项目：首页、本季新番、搜索、详情、注册/登录、刷新恢复、追番、评论、点赞、进度、个人中心、头像上传；检查 `scrollWidth ≤ clientWidth` 与 console/pageerror | 全部核心流程通过；无横向溢出；无浏览器错误 | 5 个 PC 用例全部通过；各页面 `scrollWidth=clientWidth=1440`；头像上传持久化；console error 0 | **Pass** | `e2e/user-flows.spec.ts`、`e2e/admin-flows.spec.ts`（pc）；`docs/testing/screenshots/*-pc.jpg`；BUG-06/07/08/09 回归 |
 | TC-29 | 手机 390×844 核心流程、触控与抽屉导航 | M-09 / NFR-03 | V 手机 | Playwright `mobile` 项目：抽屉导航/搜索、详情、注册登录、追番、评论、点赞、进度、个人中心、头像上传、管理后台抽屉与卡片；检查触控 ≥44px、无溢出、无 console | 抽屉导航可用；核心流程通过；主要控件高度 ≥44px；无横向溢出；无浏览器错误 | 5 个手机用例全部通过；菜单按钮 44×44、追番/评论提交/点赞/进度/管理按钮 ≥44px；各页面 `scrollWidth=clientWidth=390`；无 console error | **Pass** | `e2e/*`（mobile）；`docs/testing/screenshots/*-mobile.jpg`；BUG-06/07 回归 |
 | TC-30 | 手机端管理后台应急操作 | M-06、M-09 / FR-15、FR-16、NFR-03 | V 手机 | 手机端管理员登录 → 仪表盘 → 抽屉进入用户管理禁用/启用临时用户 → 抽屉进入评论审核隐藏/删除临时评论 | 用户禁用/启用与评论隐藏/删除生效；卡片布局无溢出；无 console error | 通过：禁用/启用、隐藏/删除均生效，卡片无横向溢出；PC 项目按设计跳过 | **Pass** | `e2e/admin-flows.spec.ts` 手机端用例；`docs/testing/screenshots/admin-*-mobile.jpg`；BUG-12 回归 |
-| TC-31 | 生产部署：深链刷新、`/api` 反代、`/uploads` | M-08、M-09 / NFR-05 | E 双端 | 目标 12 完成 Docker Compose + Nginx 后，在 `http://localhost:8088` 验证 `/api/health`、刷新 `/anime/1`、上传图片可访问、登录流程 | 深链刷新返回前端页面；`/api` 反代 200；上传文件可访问 | **尚未执行**：依赖目标 12 的 Compose/Nginx 部署环境；已预留部署后验收步骤 | **待执行（目标 12）** | 待目标 12 部署完成后回填结果 |
+| TC-31 | 生产部署：深链刷新、`/api` 反代、`/uploads` | M-08、M-09 / NFR-05 | E 双端 | Docker Compose 四容器部署（mysql/redis/backend/web，宿主 8088）；执行 `deploy/scripts/verify.ps1`：`/api/health`、`/`、`/anime/1`、`/season`、`/search?q=...`、`/admin/users`、`/profile` 深链、`/api/animes`、`/api/animes/3`、`/gallery` 静态图、`/api/auth/login`、`/api/upload` → Nginx `/uploads/` 读取、缺失上传 404；随后在 8088 部署栈运行全量 Playwright E2E | 深链刷新返回前端页面；`/api` 反代 200；上传文件可访问；部署环境核心流程正常 | **通过**：verify.ps1 16/16 PASS；`/api/health` `UP/UP/UP`；5 个深链返回 index.html；上传 309100 字节并可由 Nginx `/uploads/` 读取（缺失 404）；8088 部署栈全量 E2E 11 passed / 1 skipped（TC-30 仅手机）；reset 后恢复种子、down/up 生命周期正常 | **Pass** | `docs/records/deployment-verification.md`；`docs/testing/results/tc31-deployment-verification.txt`、`tc31-deployment-e2e-summary.txt`、`tc31-deployment-e2e-results.json`；`deployed-home-pc.jpg`、`deployed-detail-mobile.jpg` |
 | TC-32 | 管理仪表盘真实统计 | M-06 / FR-18 | I/E/V PC/手机 | 后端对比数据库 COUNT；Vitest 验证真实服务数据渲染；Playwright 双端登录 admin 核对仪表盘与 API 总数、检查无虚假指标 | 卡片数字与数据库 COUNT 一致；无“总浏览量/系统健康 99.9%”等虚假数据 | 后端 seed 计数 5/1/4/2/2/0 与统计一致，新增评论后评论数 1；Vitest 通过；E2E 双端卡片数字与 API 完全一致，无虚假指标 | **Pass** | `AdminApiTest.tc32`；`Dashboard.test.tsx`；`e2e/admin-flows.spec.ts`；BUG-05 回归 |
 | TC-33 | 管理员收藏管理 API | M-06 / FR-17 | I PC（API） | demo 追番并评分 4/2，admin 追番 1 部；普通用户访问 `/admin/collections`；admin 查询、按用户/评分筛选、非法区间、单删、批量删、不存在 ID | 普通用户 403；总数 3；筛选正确；非法区间 400；删除/批量删除生效；不存在 404 | 全部符合；删除后 `collections` 为 0；不存在单删/批量删返回 404 | **Pass** | `CollectionApiTest.tc33` |
 | TC-34 | 数据库约束与种子数据校验 | 数据库 / NFR-04、NFR-06 | I — | 查询 13 表与种子行数；校验 BCrypt 口令、图片路径及本地文件；测试 CHECK/UNIQUE；测试外键 RESTRICT、父评论删除 SET NULL、点赞 CASCADE | 13 表齐全；种子数量符合基线；BCrypt 与本地图片存在；非法数据被约束拒绝；外键行为符合设计 | 全部符合：13 表、用户 2/番剧 5/标签 8/公司 7/角色 15/声优 12 等；CHECK/UNIQUE/FK 均生效 | **Pass** | `DatabaseConstraintTest`；BUG-04 回归 |
@@ -50,9 +50,9 @@
 | 项目 | 数量 |
 |---|---|
 | 规划用例总数 | 34 |
-| 通过 | 33（TC-01～TC-30、TC-32～TC-34） |
+| 通过 | 34（TC-01～TC-34） |
 | 失败 | 0 |
-| 待执行 | 1（TC-31，目标 12 部署后执行） |
+| 待执行 | 0 |
 | 自动化执行记录 | 后端 43/43；前端 Vitest 23/23；Playwright 12 次执行 11 passed / 1 skipped（TC-30 仅手机项目执行）；已执行用例通过率 100% |
 
-> 备注：TC-28～TC-30 的补充 UI 截图见 `docs/testing/screenshots/`；TC-07/TC-22 的最终 UI 复核已由目标 11 新增 E2E 用例覆盖；目标 12 完成部署后需补录 TC-31 并留存 8088 端口访问截图/输出，然后执行一次全量回归。
+> 备注：TC-28～TC-30 的补充 UI 截图见 `docs/testing/screenshots/`；TC-07/TC-22 的最终 UI 复核已由目标 11 新增 E2E 用例覆盖；TC-31 已于目标 12 在 Docker Compose + Nginx 8088 部署环境完成验收并留存结果与截图；部署后全量 E2E 11 passed / 1 skipped。
