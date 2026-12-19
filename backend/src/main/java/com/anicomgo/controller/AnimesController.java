@@ -4,15 +4,12 @@ import com.anicomgo.common.exception.BusinessException;
 import com.anicomgo.common.result.Result;
 import com.anicomgo.common.result.ResultCode;
 import com.anicomgo.dto.anime.AnimeRequest;
-import com.anicomgo.entity.Animes;
+import com.anicomgo.dto.anime.AnimeResponse;
+import com.anicomgo.dto.common.PageResponse;
 import com.anicomgo.service.AnimesService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +30,7 @@ public class AnimesController {
     private final AnimesService animesService;
 
     @GetMapping
-    public Result<IPage<Animes>> list(
+    public Result<PageResponse<AnimeResponse>> list(
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "页码不能小于 1") long page,
             @RequestParam(defaultValue = "5") @Min(value = 1, message = "每页条数不能小于 1") long size,
             @RequestParam(required = false) String title,
@@ -43,22 +40,12 @@ public class AnimesController {
             throw new BusinessException(ResultCode.BAD_REQUEST, "番剧状态不合法");
         }
 
-        Page<Animes> pageRequest = new Page<>(page, size);
-        LambdaQueryWrapper<Animes> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.like(StringUtils.hasText(title), Animes::getTitle, title == null ? null : title.trim());
-        queryWrapper.eq(status != null, Animes::getStatus, status);
-        queryWrapper.orderByDesc(Animes::getCreatedAt);
-
-        return Result.success(animesService.page(pageRequest, queryWrapper));
+        return Result.success(animesService.pageAnimeResponses(page, size, title, status));
     }
 
     @GetMapping("/{id}")
-    public Result<Animes> detail(@PathVariable @Min(value = 1, message = "番剧 ID 不合法") Long id) {
-        Animes anime = animesService.getById(id);
-        if (anime == null) {
-            throw new BusinessException(ResultCode.NOT_FOUND, "番剧不存在");
-        }
-        return Result.success(anime);
+    public Result<AnimeResponse> detail(@PathVariable @Min(value = 1, message = "番剧 ID 不合法") Long id) {
+        return Result.success(animesService.getAnimeResponse(id));
     }
 
     @PostMapping

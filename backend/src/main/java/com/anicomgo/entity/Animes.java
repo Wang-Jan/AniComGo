@@ -33,10 +33,6 @@ public class Animes implements Serializable {
 
     private String posterUrl;
 
-    private String tags;
-
-    private String studios;
-
     private BigDecimal rating;
 
     private Integer totalEpisodes;

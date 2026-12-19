@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.anicomgo.mapper.AnimeRelationMapper">
+
+    <select id="selectTagsByAnimeIds" resultType="com.anicomgo.dto.anime.AnimeTagRow">
+        SELECT at.anime_id AS animeId, t.id AS tagId, t.name AS name
+        FROM anime_tags at
+        JOIN tags t ON t.id = at.tag_id
+        WHERE at.anime_id IN
+        <foreach collection="animeIds" item="animeId" open="(" separator="," close=")">
+            #{animeId}
+        </foreach>
+        ORDER BY at.anime_id, t.id
+    </select>
+
+    <select id="selectStudiosByAnimeIds" resultType="com.anicomgo.dto.anime.AnimeStudioRow">
+        SELECT ast.anime_id AS animeId, s.id AS studioId, s.name AS name
+        FROM anime_studios ast
+        JOIN studios s ON s.id = ast.studio_id
+        WHERE ast.anime_id IN
+        <foreach collection="animeIds" item="animeId" open="(" separator="," close=")">
+            #{animeId}
+        </foreach>
+        ORDER BY ast.anime_id, s.id
+    </select>
+
+    <select id="selectCharactersByAnimeIds" resultType="com.anicomgo.dto.anime.AnimeCharacterRow">
+        SELECT ac.anime_id AS animeId,
+               c.id AS characterId,
+               c.name AS name,
+               c.description AS description,
+               c.avatar_url AS avatarUrl,
+               ac.role AS role
+        FROM anime_characters ac
+        JOIN characters c ON c.id = ac.character_id
+        WHERE ac.anime_id IN
+        <foreach collection="animeIds" item="animeId" open="(" separator="," close=")">
+            #{animeId}
+        </foreach>
+        ORDER BY ac.anime_id, ac.id
+    </select>
+
+    <select id="selectVoiceActorsByAnimeIds" resultType="com.anicomgo.dto.anime.AnimeVoiceActorRow">
+        SELECT cva.anime_id AS animeId,
+               cva.character_id AS characterId,
+               va.id AS voiceActorId,
+               va.name AS name
+        FROM character_voice_actors cva
+        JOIN voice_actors va ON va.id = cva.voice_actor_id
+        WHERE cva.anime_id IN
+        <foreach collection="animeIds" item="animeId" open="(" separator="," close=")">
+            #{animeId}
+        </foreach>
+        ORDER BY cva.anime_id, cva.id
+    </select>
+
+    <select id="selectTagIdByName" resultType="java.lang.Long">
+        SELECT id FROM tags WHERE name = #{name} LIMIT 1
+    </select>
+
+    <insert id="insertTag">
+        INSERT INTO tags (name) VALUES (#{name})
+    </insert>
+
+    <insert id="insertAnimeTag">
+        INSERT INTO anime_tags (anime_id, tag_id) VALUES (#{animeId}, #{tagId})
+    </insert>
+
+    <delete id="deleteAnimeTags">
+        DELETE FROM anime_tags WHERE anime_id = #{animeId}
+    </delete>
+
+    <select id="selectStudioIdByName" resultType="java.lang.Long">
+        SELECT id FROM studios WHERE name = #{name} LIMIT 1
+    </select>
+
+    <insert id="insertStudio">
+        INSERT INTO studios (name) VALUES (#{name})
+    </insert>
+
+    <insert id="insertAnimeStudio">
+        INSERT INTO anime_studios (anime_id, studio_id) VALUES (#{animeId}, #{studioId})
+    </insert>
+
+    <delete id="deleteAnimeStudios">
+        DELETE FROM anime_studios WHERE anime_id = #{animeId}
+    </delete>
+
+    <select id="countCollectionsByAnimeId" resultType="int">
+        SELECT COUNT(*) FROM collections WHERE anime_id = #{animeId}
+    </select>
+
+    <select id="countCommentsByAnimeId" resultType="int">
+        SELECT COUNT(*) FROM comments WHERE anime_id = #{animeId}
+    </select>
+</mapper>

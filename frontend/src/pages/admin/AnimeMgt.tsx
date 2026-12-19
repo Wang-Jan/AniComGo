@@ -3,25 +3,9 @@ import { Table, Button, Space, Modal, Form, Input, InputNumber, Select, message,
 import { PlusOutlined, EditOutlined, DeleteOutlined, InboxOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { UploadFile } from 'antd/es/upload/interface';
-import type { Anime, Tag, Studio } from '../../data/Model';
+import type { Anime } from '../../data/Model';
 import animeService from '../../services/animeService';
 import fileService from '../../services/fileService';
-
-// Mock some tags and studios for selection since we don't have APIs
-const mockTagsList: Tag[] = [
-    { id: 1, name: '冒险' },
-    { id: 2, name: '动作' },
-    { id: 3, name: '喜剧' },
-    { id: 4, name: '日常' },
-    { id: 5, name: '剧情' },
-];
-
-const mockStudios: Studio[] = [
-    { id: 1, name: '京都动画' },
-    { id: 2, name: 'MAPPA' },
-    { id: 3, name: 'WIT STUDIO' },
-    { id: 4, name: '骨头社' },
-];
 
 const AnimeMgt: React.FC = () => {
     const [animes, setAnimes] = useState<Anime[]>([]);
@@ -85,8 +69,8 @@ const AnimeMgt: React.FC = () => {
             dataIndex: 'status',
             key: 'status',
             render: (status) => {
-                const statusMap: Record<number, string> = { 0: '未开播', 1: '连载中', 2: '已完结' };
-                const colorMap: Record<number, string> = { 0: 'default', 1: 'processing', 2: 'success' };
+                const statusMap: Record<number, string> = { 1: '连载中', 2: '已完结' };
+                const colorMap: Record<number, string> = { 1: 'processing', 2: 'success' };
                 return <AntTag color={colorMap[status]}>{statusMap[status]}</AntTag>;
             },
         },
@@ -113,8 +97,8 @@ const AnimeMgt: React.FC = () => {
         // For tags and studios, we just extract IDs for the Select components
         const formData = {
             ...record,
-            tags: record.tags.map(t => t.id),
-            studios: record.studios.map(s => s.id),
+            tags: record.tags.map(t => t.name),
+            studios: record.studios.map(s => s.name),
         } as any; // Cast to bypass type check for poster_url as Upload expects fileList
 
         form.setFieldsValue(formData);
@@ -202,7 +186,7 @@ const AnimeMgt: React.FC = () => {
                     ...values,
                     poster_url: posterUrl,
                     id: editingAnime ? editingAnime.id : undefined,
-                    release_date: values.release_date || new Date().toISOString().split('T')[0],
+                    release_date: values.release_date || editingAnime?.release_date || undefined,
                     // We might need to handle tags/studios better if backend API is strict
                 };
 
@@ -241,6 +225,13 @@ const AnimeMgt: React.FC = () => {
         setFileList(newFileList.slice(-1)); 
     };
 
+    const tagOptions = Array.from(new Set(animes.flatMap(a => a.tags.map(t => t.name))))
+        .sort()
+        .map(name => ({ label: name, value: name }));
+    const studioOptions = Array.from(new Set(animes.flatMap(a => a.studios.map(s => s.name))))
+        .sort()
+        .map(name => ({ label: name, value: name }));
+
     return (
         <div>
             <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -277,7 +268,7 @@ const AnimeMgt: React.FC = () => {
                 <Form
                     form={form}
                     layout="vertical"
-                    initialValues={{ status: 0, type: 'TV' }}
+                    initialValues={{ status: 1, type: 'TV' }}
                 >
                     <Form.Item name="title" label="标题" rules={[{ required: true }]}>
                         <Input />
@@ -306,11 +297,10 @@ const AnimeMgt: React.FC = () => {
                             <InputNumber min={1} />
                         </Form.Item>
                         <Form.Item name="rating" label="评分" rules={[{ required: true }]}>
-                            <InputNumber min={0} max={10} step={0.1} />
+                            <InputNumber min={0} max={5} step={0.1} />
                         </Form.Item>
                         <Form.Item name="status" label="状态" rules={[{ required: true }]}>
                             <Select options={[
-                                { value: 0, label: '未开播' },
                                 { value: 1, label: '连载中' },
                                 { value: 2, label: '已完结' },
                             ]} />
@@ -324,11 +314,11 @@ const AnimeMgt: React.FC = () => {
                     </Space>
                     
                     <Form.Item name="tags" label="标签">
-                         <Select mode="multiple" options={mockTagsList.map(t => ({ label: t.name, value: t.id }))} />
+                         <Select mode="tags" placeholder="输入标签后回车，如：日常、音乐" options={tagOptions} />
                     </Form.Item>
                     
                     <Form.Item name="studios" label="制作公司">
-                         <Select mode="multiple" options={mockStudios.map(s => ({ label: s.name, value: s.id }))} />
+                         <Select mode="tags" placeholder="输入制作公司后回车，如：MAPPA" options={studioOptions} />
                     </Form.Item>
                     
                     <Form.Item name="description" label="简介">

@@ -302,7 +302,7 @@ const AnimeDetailPage: React.FC = () => {
                                 <Divider type="vertical" />
                                 <span>{anime.type || 'TV'}</span>
                                 <Divider type="vertical" />
-                                <span>{anime.release_date.split('-')[0]}</span>
+                                <span>{anime.release_date ? anime.release_date.split('-')[0] : '未知年份'}</span>
                             </div>
                         </div>
 
@@ -335,10 +335,7 @@ const AnimeDetailPage: React.FC = () => {
                         <section style={{ marginBottom: '32px' }}>
                             <Title level={3}>简介</Title>
                             <Paragraph style={{ fontSize: '16px', lineHeight: '1.8' }}>
-                                {anime.description}
-                                <br /><br />
-                                (这里是模拟的更多剧情文本) 故事发生在一个充满奇幻色彩的世界中，名为“艾尔利亚”的大陆上，人类与各种神奇生物共存。主角原本是一个普通的少年，直到有一天他发现了自己隐藏的魔法天赋...
-                                随着冒险的深入，通过无数次的战斗与羁绊，主角逐渐揭开了关于世界起源的惊人秘密。
+                                {anime.description || '暂无简介'}
                             </Paragraph>
                         </section>
 
@@ -398,7 +395,7 @@ const AnimeDetailPage: React.FC = () => {
                                                 style={{ background: token.colorBgContainer, height: '100%' }}
                                                 bodyStyle={{ padding: '16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
                                             >
-                                                <Avatar src={actor.avatar_url} size={80} style={{ marginBottom: '12px' }} />
+                                                <Avatar src={actor.avatar_url} icon={<UserOutlined />} size={80} style={{ marginBottom: '12px' }} />
                                                 <div style={{ fontWeight: 'bold', fontSize: '15px', marginBottom: '4px', width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                     {actor.name}
                                                 </div>
@@ -475,7 +472,7 @@ const AnimeDetailPage: React.FC = () => {
                                                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                                                         <span>{item.user?.username || '用户' + item.user_id}</span>
                                                         <span style={{ fontSize: '12px', color: token.colorTextSecondary }}>
-                                                            {new Date(item.created_at).toLocaleString()}
+                                                            {item.created_at ? new Date(item.created_at).toLocaleString() : ''}
                                                         </span>
                                                     </div>
                                                 }

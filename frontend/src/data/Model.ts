@@ -18,16 +18,18 @@ export interface Character {
     name: string;
     description: string;
     avatar_url: string;
-    created_at: string;
-    updated_at: string;
+    role?: string;
+    voiceActors?: VoiceActor[];
+    created_at?: string;
+    updated_at?: string;
 }
 
 export interface VoiceActor {
     id: number;
     name: string;
-    avatar_url?: string; // Add avatar_url optional
-    created_at: string;
-    updated_at: string;
+    avatar_url?: string;
+    created_at?: string;
+    updated_at?: string;
 }
 
 export interface Anime {

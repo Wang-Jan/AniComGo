@@ -40,7 +40,12 @@ const commentService = {
             if (response.code === 200) {
                  const records = response.data.records.map((c: any) => ({
                      ...c,
-                     likes_count: c.likesCount !== undefined ? c.likesCount : c.likes_count,
+                     user_id: c.userId ?? c.user_id,
+                     anime_id: c.animeId ?? c.anime_id,
+                     parent_id: c.parentId ?? c.parent_id ?? null,
+                     likes_count: c.likesCount ?? c.likes_count ?? 0,
+                     created_at: c.createdAt ?? c.created_at ?? '',
+                     updated_at: c.updatedAt ?? c.updated_at ?? '',
                  }));
                  return {
                    list: records,

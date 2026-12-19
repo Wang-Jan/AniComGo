@@ -1,0 +1,1097 @@
+openapi: 3.0.3
+info:
+  title: AniComGo API
+  version: 1.0.0
+  description: |
+    AniComGo 二次元番剧点评网站后端接口契约（目标 1.0）。
+    - 统一响应包：`{ code, message, data }`；`code` 取值 200/400/401/403/404/500。
+    - 认证：需要登录的接口携带 `Authorization: Bearer <JWT>`。
+    - 外部统一前缀 `/api`（Vite/Nginx 代理时去掉该前缀转发到后端）。
+    - 权限：普通用户 role=0；管理员 role=1；禁用用户（status=0）旧 Token 失效。
+servers:
+  - url: http://localhost:8080
+    description: 后端直连（本地开发）
+  - url: http://localhost:8088/api
+    description: Nginx 反向代理（Docker Compose 部署）
+tags:
+  - name: Auth
+    description: 注册、登录与当前会话
+  - name: Users
+    description: 当前用户资料与密码
+  - name: Upload
+    description: 图片上传
+  - name: Animes
+    description: 番剧浏览、检索与管理
+  - name: Collections
+    description: 追番收藏、进度与评分
+  - name: Comments
+    description: 评论、回复与点赞
+  - name: Admin
+    description: 管理后台
+  - name: Health
+    description: 服务健康检查
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: 用户注册
+      description: 注册成功即返回 JWT 与用户信息（自动登录），角色固定为普通用户。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '200':
+          description: 注册成功（业务 code=200；用户名重复/参数非法时 code=400）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResult' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 用户登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: 登录成功；凭证错误 code=401，账号禁用 code=403
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResult' }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: 获取当前登录用户
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 当前用户安全资料（不含 password）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /users/me:
+    put:
+      tags: [Users]
+      summary: 修改当前用户资料
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileRequest' }
+      responses:
+        '200':
+          description: 更新后的用户资料（不含 password）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /users/me/password:
+    patch:
+      tags: [Users]
+      summary: 修改当前用户密码
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
+      responses:
+        '200':
+          description: 修改成功；旧密码错误或新旧相同 code=400
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /upload:
+    post:
+      tags: [Upload]
+      summary: 上传图片（头像/海报/通用）
+      description: 返回相对访问地址 `/uploads/{type}/yyyy/uuid.ext`；校验扩展名、Content-Type、大小（≤2MB）与文件魔数（JPEG/PNG/WebP）。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                type:
+                  type: string
+                  enum: [common, avatar, poster]
+                  default: common
+      responses:
+        '200':
+          description: 上传成功，data 为图片 URL；类型或内容不合法 code=400
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UploadResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /animes:
+    get:
+      tags: [Animes]
+      summary: 分页查询番剧
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: title
+          in: query
+          description: 标题模糊搜索
+          schema: { type: string }
+        - name: status
+          in: query
+          description: '1-连载中 2-已完结；其他值返回 code=400'
+          schema: { type: integer, enum: [1, 2] }
+      responses:
+        '200':
+          description: 分页番剧列表（含标签、制作公司、角色与声优）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnimePageResult' }
+    post:
+      tags: [Animes]
+      summary: 新增番剧（管理员）
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnimeRequest' }
+      responses:
+        '200':
+          description: 新增成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /animes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Animes]
+      summary: 获取番剧详情
+      responses:
+        '200':
+          description: 番剧详情（不存在时业务 code=404）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnimeResult' }
+    put:
+      tags: [Animes]
+      summary: 修改番剧（管理员）
+      description: tags/studios 以逗号（中英文均可）分隔，后端在事务中重建关联表。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnimeRequest' }
+      responses:
+        '200':
+          description: 修改成功；番剧不存在 code=404
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Animes]
+      summary: 删除番剧（管理员）
+      description: 存在追番收藏或评论时拒绝删除并返回 code=400；关联标签/制作公司/角色/声优关系由数据库级联清理。
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 删除成功；有依赖时 code=400，番剧不存在 code=404
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /collections:
+    get:
+      tags: [Collections]
+      summary: 查询当前用户的追番收藏
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: animeId
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: 仅返回当前登录用户的收藏记录
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionPageResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Collections]
+      summary: 追番
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CollectionCreateRequest' }
+      responses:
+        '200':
+          description: 新增收藏成功；重复收藏/进度或评分越界 code=400，番剧不存在 code=404
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /collections/anime/{animeId}:
+    parameters:
+      - name: animeId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      tags: [Collections]
+      summary: 查询当前用户对指定番剧的收藏
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 收藏详情；未收藏或番剧不存在时业务 code=404
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [Collections]
+      summary: 更新当前用户对指定番剧的进度和/或评分
+      description: 不删除重建收藏记录；progress 与 rating 不能同时为空。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCollectionRequest' }
+      responses:
+        '200':
+          description: 更新后的收藏记录；越界/空请求 code=400，未收藏 code=404
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /collections/anime/{animeId}/progress:
+    patch:
+      tags: [Collections]
+      summary: 仅更新观看进度（兼容接口）
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: animeId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCollectionProgressRequest' }
+      responses:
+        '200':
+          description: 更新后的收藏记录
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /collections/{id}:
+    delete:
+      tags: [Collections]
+      summary: 取消追番
+      description: 仅收藏所有者或管理员可删除。
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: 删除成功；越权 code=403，不存在 code=404
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /comments:
+    get:
+      tags: [Comments]
+      summary: 分页查询可见评论
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: animeId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: userId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: status
+          in: query
+          description: 公开接口只允许 status=1
+          schema: { type: integer, enum: [1] }
+      responses:
+        '200':
+          description: 评论分页列表（仅 status=1）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommentPageResult' }
+    post:
+      tags: [Comments]
+      summary: 发表评论或回复
+      description: 用户必须先收藏该番剧；parentId 必须属于同一番剧。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommentCreateRequest' }
+      responses:
+        '200':
+          description: 发表成功；未收藏 code=403，参数非法 code=400
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /comments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Comments]
+      summary: 获取可见评论详情
+      responses:
+        '200':
+          description: 评论详情（隐藏或不存在 code=404）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommentResult' }
+    put:
+      tags: [Comments]
+      summary: 编辑评论（作者或管理员）
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommentUpdateRequest' }
+      responses:
+        '200':
+          description: 编辑成功；越权 code=403
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Comments]
+      summary: 删除评论（作者或管理员）
+      description: 同时删除该评论的点赞记录，子回复的 parent_id 由数据库置空。
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 删除成功；越权 code=403
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /comments/{id}/like-status:
+    get:
+      tags: [Comments]
+      summary: 查询当前用户对评论的点赞状态
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: 点赞状态与点赞数
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommentLikeResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /comments/{id}/like:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Comments]
+      summary: 点赞评论
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 点赞成功；重复点赞 code=400
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommentLikeResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Comments]
+      summary: 取消点赞
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 取消成功；未点赞 code=400
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommentLikeResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: 分页查询用户（管理员）
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: username
+          in: query
+          schema: { type: string }
+        - name: role
+          in: query
+          schema: { type: integer, enum: [0, 1] }
+        - name: status
+          in: query
+          schema: { type: integer, enum: [0, 1] }
+      responses:
+        '200':
+          description: 用户分页列表（安全 DTO，不含 password）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPageResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Admin]
+      summary: 查询用户详情（管理员）
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 用户安全资料
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/users/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: 禁用或启用用户（管理员）
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateStatusRequest' }
+      responses:
+        '200':
+          description: 修改成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/users/{id}/role:
+    patch:
+      tags: [Admin]
+      summary: 调整用户角色（管理员）
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateRoleRequest' }
+      responses:
+        '200':
+          description: 修改成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/users/{id}/password/reset:
+    patch:
+      tags: [Admin]
+      summary: 重置用户密码（管理员）
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminResetPasswordRequest' }
+      responses:
+        '200':
+          description: 重置成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/comments:
+    get:
+      tags: [Admin]
+      summary: 查询全部评论（管理员）
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: animeId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: userId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: status
+          in: query
+          schema: { type: integer, enum: [0, 1] }
+        - name: keyword
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: 评论分页列表（含隐藏评论）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommentPageResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/comments/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: 隐藏或显示评论（管理员）
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateStatusRequest' }
+      responses:
+        '200':
+          description: 修改成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/comments/status/batch:
+    patch:
+      tags: [Admin]
+      summary: 批量修改评论状态（管理员）
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchUpdateCommentStatusRequest' }
+      responses:
+        '200':
+          description: 批量修改成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/comments/{id}:
+    delete:
+      tags: [Admin]
+      summary: 删除评论（管理员）
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/collections:
+    get:
+      tags: [Admin]
+      summary: 查询收藏记录（管理员，FR-17 可选）
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: userId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: animeId
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: minRating
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 5 }
+        - name: maxRating
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 5 }
+      responses:
+        '200':
+          description: 收藏分页列表
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionPageResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/collections/{id}:
+    delete:
+      tags: [Admin]
+      summary: 删除收藏记录（管理员，FR-17 可选）
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/collections/batch:
+    delete:
+      tags: [Admin]
+      summary: 批量删除收藏记录（管理员，FR-17 可选）
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BatchDeleteCollectionsRequest' }
+      responses:
+        '200':
+          description: 批量删除成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /health:
+    get:
+      tags: [Health]
+      summary: 服务健康检查
+      responses:
+        '200':
+          description: 服务、数据库与 Redis 状态（Redis 异常时 status=DEGRADED、redis=DOWN）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthResult' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Size:
+      name: size
+      in: query
+      schema: { type: integer, minimum: 1, default: 5 }
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  responses:
+    Unauthorized:
+      description: 未登录或 Token 失效
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Result' }
+          example: { code: 401, message: 请先登录, data: null }
+    Forbidden:
+      description: 无权限访问
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Result' }
+          example: { code: 403, message: 无权限访问, data: null }
+    BadRequest:
+      description: 参数校验失败或业务规则不满足
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Result' }
+          example: { code: 400, message: 参数校验失败, data: null }
+  schemas:
+    Result:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: integer, example: 200 }
+        message: { type: string, example: 成功 }
+        data:
+          nullable: true
+          description: 业务数据，失败时为 null
+    AuthResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/AuthResponse' }
+    UserResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/UserProfile' }
+    UserPageResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/UserProfilePage' }
+    UploadResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { type: string, example: /uploads/avatar/2026/uuid.jpg }
+    AnimeResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/AnimeResponse' }
+    AnimePageResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/AnimePage' }
+    CollectionResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/Collection' }
+    CollectionPageResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/CollectionPage' }
+    CommentResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/Comment' }
+    CommentPageResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/CommentPage' }
+    CommentLikeResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/CommentLikeResponse' }
+    HealthResult:
+      allOf:
+        - $ref: '#/components/schemas/Result'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/HealthStatus' }
+    RegisterRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, minLength: 3, maxLength: 50 }
+        password: { type: string, minLength: 6, maxLength: 100 }
+        avatarUrl: { type: string, maxLength: 255, nullable: true }
+        bio: { type: string, maxLength: 300, nullable: true }
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, maxLength: 50 }
+        password: { type: string, maxLength: 100 }
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string }
+        user: { $ref: '#/components/schemas/UserProfile' }
+    UserProfile:
+      type: object
+      description: 安全用户 DTO，绝不包含 password
+      properties:
+        id: { type: integer, format: int64 }
+        username: { type: string }
+        avatarUrl: { type: string, nullable: true }
+        bio: { type: string, nullable: true }
+        role: { type: integer, enum: [0, 1] }
+        status: { type: integer, enum: [0, 1] }
+        createdAt: { type: string, format: date-time, nullable: true }
+        updatedAt: { type: string, format: date-time, nullable: true }
+    UpdateProfileRequest:
+      type: object
+      required: [username]
+      properties:
+        username: { type: string, minLength: 3, maxLength: 50 }
+        avatarUrl: { type: string, maxLength: 255, nullable: true }
+        bio: { type: string, maxLength: 300, nullable: true }
+    ChangePasswordRequest:
+      type: object
+      required: [oldPassword, newPassword]
+      properties:
+        oldPassword: { type: string, maxLength: 100 }
+        newPassword: { type: string, minLength: 6, maxLength: 100 }
+    AnimeRequest:
+      type: object
+      required: [title, status]
+      properties:
+        title: { type: string, maxLength: 100 }
+        posterUrl: { type: string, maxLength: 500, nullable: true }
+        tags:
+          type: string
+          maxLength: 255
+          description: 逗号（中英文均可）分隔的标签名，后端去重并同步关联表
+          example: 日常,音乐
+        studios:
+          type: string
+          maxLength: 255
+          description: 逗号分隔的制作公司名，后端去重并同步关联表
+          example: CloverWorks
+        rating: { type: number, format: double, minimum: 0, maximum: 5, nullable: true }
+        totalEpisodes: { type: integer, minimum: 0, maximum: 100000, nullable: true }
+        releaseDate: { type: string, format: date, nullable: true }
+        description: { type: string, maxLength: 1000, nullable: true }
+        status: { type: integer, enum: [1, 2] }
+    NamedItem:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    VoiceActor:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+    Character:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        avatarUrl: { type: string, nullable: true }
+        role: { type: string, nullable: true }
+        voiceActors:
+          type: array
+          items: { $ref: '#/components/schemas/VoiceActor' }
+    AnimeResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        posterUrl: { type: string, nullable: true }
+        totalEpisodes: { type: integer, nullable: true }
+        releaseDate: { type: string, format: date, nullable: true }
+        description: { type: string, nullable: true }
+        status: { type: integer, enum: [1, 2] }
+        rating: { type: number, format: double, nullable: true }
+        tags:
+          type: array
+          items: { $ref: '#/components/schemas/NamedItem' }
+        studios:
+          type: array
+          items: { $ref: '#/components/schemas/NamedItem' }
+        characters:
+          type: array
+          items: { $ref: '#/components/schemas/Character' }
+        voiceActors:
+          type: array
+          items: { $ref: '#/components/schemas/VoiceActor' }
+        createdAt: { type: string, format: date-time, nullable: true }
+        updatedAt: { type: string, format: date-time, nullable: true }
+    AnimePage:
+      type: object
+      properties:
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/AnimeResponse' }
+        total: { type: integer, format: int64 }
+        current: { type: integer, format: int64 }
+        size: { type: integer, format: int64 }
+        pages: { type: integer, format: int64 }
+    Collection:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        userId: { type: integer, format: int64 }
+        animeId: { type: integer, format: int64 }
+        progress: { type: integer, minimum: 0 }
+        rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CollectionPage:
+      type: object
+      properties:
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/Collection' }
+        total: { type: integer, format: int64 }
+        current: { type: integer, format: int64 }
+        size: { type: integer, format: int64 }
+        pages: { type: integer, format: int64 }
+    CollectionCreateRequest:
+      type: object
+      required: [animeId]
+      properties:
+        animeId: { type: integer, format: int64, minimum: 1 }
+        progress: { type: integer, minimum: 0, nullable: true }
+        rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
+    UpdateCollectionProgressRequest:
+      type: object
+      required: [progress]
+      properties:
+        progress: { type: integer, minimum: 0 }
+    UpdateCollectionRequest:
+      type: object
+      description: progress 与 rating 至少提供一个
+      properties:
+        progress: { type: integer, minimum: 0, nullable: true }
+        rating: { type: integer, minimum: 1, maximum: 5, nullable: true }
+    Comment:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        userId: { type: integer, format: int64 }
+        animeId: { type: integer, format: int64 }
+        parentId: { type: integer, format: int64, nullable: true }
+        content: { type: string, maxLength: 1000 }
+        likesCount: { type: integer, minimum: 0 }
+        status: { type: integer, enum: [0, 1] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CommentPage:
+      type: object
+      properties:
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/Comment' }
+        total: { type: integer, format: int64 }
+        current: { type: integer, format: int64 }
+        size: { type: integer, format: int64 }
+        pages: { type: integer, format: int64 }
+    CommentCreateRequest:
+      type: object
+      required: [animeId, content]
+      properties:
+        animeId: { type: integer, format: int64, minimum: 1 }
+        parentId: { type: integer, format: int64, minimum: 1, nullable: true }
+        content: { type: string, minLength: 1, maxLength: 1000 }
+    CommentUpdateRequest:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string, minLength: 1, maxLength: 1000 }
+    CommentLikeResponse:
+      type: object
+      properties:
+        commentId: { type: integer, format: int64 }
+        likesCount: { type: integer, minimum: 0 }
+        liked: { type: boolean }
+    UpdateStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status: { type: integer, enum: [0, 1], description: 用户 0禁用/1正常；评论 0隐藏/1正常 }
+    UpdateRoleRequest:
+      type: object
+      required: [role]
+      properties:
+        role: { type: integer, enum: [0, 1], description: 0普通用户 1管理员 }
+    AdminResetPasswordRequest:
+      type: object
+      required: [newPassword]
+      properties:
+        newPassword: { type: string, minLength: 6, maxLength: 100 }
+    BatchUpdateCommentStatusRequest:
+      type: object
+      required: [ids, status]
+      properties:
+        ids:
+          type: array
+          items: { type: integer, format: int64, minimum: 1 }
+        status: { type: integer, enum: [0, 1] }
+    BatchDeleteCollectionsRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          items: { type: integer, format: int64, minimum: 1 }
+    UserProfilePage:
+      type: object
+      properties:
+        records:
+          type: array
+          items: { $ref: '#/components/schemas/UserProfile' }
+        total: { type: integer, format: int64 }
+        current: { type: integer, format: int64 }
+        size: { type: integer, format: int64 }
+        pages: { type: integer, format: int64 }
+    HealthStatus:
+      type: object
+      properties:
+        status: { type: string, enum: [UP, DEGRADED] }
+        service: { type: string, example: AniComGo backend }
+        database: { type: string, enum: [UP, DOWN] }
+        redis: { type: string, enum: [UP, DOWN] }
