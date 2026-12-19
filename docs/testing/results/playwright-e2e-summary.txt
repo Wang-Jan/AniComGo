@@ -1,0 +1,21 @@
+Frontend E2E suite (Playwright 1.66 + Microsoft Edge)
+Command: powershell -ExecutionPolicy Bypass -File scripts\run-e2e.ps1 -SkipBackendBuild
+Projects: pc (1440x900), mobile (390x844); DB: throwaway anicomgo_e2e_test
+
+[e2e] Valkey PONG
+[e2e] backend healthy: http://127.0.0.1:8080
+[e2e] Vite ready: http://127.0.0.1:5173
+Running 8 tests using 1 worker
+  ok 1 [pc] › e2e\admin-flows.spec.ts:21:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (5.8s)
+  -  2 [pc] › e2e\admin-flows.spec.ts:81:5 › 管理后台 › 手机端管理后台应急操作：禁用/启用用户、隐藏/删除评论（TC-30）
+  ok 3 [pc] › e2e\user-flows.spec.ts:11:5 › 用户端核心流程 › 首页、本季新番、搜索与详情双端可用且无横向溢出（TC-28/TC-29） (3.1s)
+  ok 4 [pc] › e2e\user-flows.spec.ts:57:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (6.5s)
+  ok 5 [mobile] › e2e\admin-flows.spec.ts:21:5 › 管理后台 › 仪表盘展示真实统计且无虚假指标（TC-32） (4.3s)
+  ok 6 [mobile] › e2e\admin-flows.spec.ts:81:5 › 管理后台 › 手机端管理后台应急操作：禁用/启用用户、隐藏/删除评论（TC-30） (8.1s)
+  ok 7 [mobile] › e2e\user-flows.spec.ts:11:5 › 用户端核心流程 › 首页、本季新番、搜索与详情双端可用且无横向溢出（TC-28/TC-29） (4.1s)
+  ok 8 [mobile] › e2e\user-flows.spec.ts:57:5 › 用户端核心流程 › 注册、会话恢复、追番、进度、评论、点赞与个人中心双端可用（TC-01/06/12/13/16/18/28/29） (7.9s)
+  1 skipped
+  7 passed (42.1s)
+[e2e] Playwright exit code: 0
+[e2e] cleanup done
+RESULT | E2E_EXIT=0
