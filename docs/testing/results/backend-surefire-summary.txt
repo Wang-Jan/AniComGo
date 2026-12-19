@@ -1,17 +1,17 @@
-Backend test suite (JUnit 5 + MockMvc + Mockito)
+Backend test suite (JUnit 5 + MockMvc + Mockito) - final regression (Goal 11)
 Command: cd backend; mvn -s .mvn\local-settings.xml test
 Environment: MySQL anicomgo_test + Valkey localhost:6379
 
-com.anicomgo.AnicomgoBackendApplicationTests | Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.233 s -- in com.anicomgo.AnicomgoBackendApplicationTests
-com.anicomgo.api.AdminApiTest | Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.386 s -- in com.anicomgo.api.AdminApiTest
-com.anicomgo.api.AnimeApiTest | Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.245 s -- in com.anicomgo.api.AnimeApiTest
-com.anicomgo.api.AuthApiTest | Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.344 s -- in com.anicomgo.api.AuthApiTest
-com.anicomgo.api.CacheAndHealthApiTest | Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.485 s -- in com.anicomgo.api.CacheAndHealthApiTest
-com.anicomgo.api.CollectionApiTest | Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.978 s -- in com.anicomgo.api.CollectionApiTest
-com.anicomgo.api.CommentApiTest | Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.555 s -- in com.anicomgo.api.CommentApiTest
-com.anicomgo.controller.HealthControllerTest | Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.024 s -- in com.anicomgo.controller.HealthControllerTest
-com.anicomgo.database.DatabaseConstraintTest | Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.803 s -- in com.anicomgo.database.DatabaseConstraintTest
-com.anicomgo.service.AnimeCacheManagerTest | Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.163 s -- in com.anicomgo.service.AnimeCacheManagerTest
+com.anicomgo.AnicomgoBackendApplicationTests | Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.043 s -- in com.anicomgo.AnicomgoBackendApplicationTests
+com.anicomgo.api.AdminApiTest | Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.294 s -- in com.anicomgo.api.AdminApiTest
+com.anicomgo.api.AnimeApiTest | Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.563 s -- in com.anicomgo.api.AnimeApiTest
+com.anicomgo.api.AuthApiTest | Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.441 s -- in com.anicomgo.api.AuthApiTest
+com.anicomgo.api.CacheAndHealthApiTest | Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.896 s -- in com.anicomgo.api.CacheAndHealthApiTest
+com.anicomgo.api.CollectionApiTest | Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.763 s -- in com.anicomgo.api.CollectionApiTest
+com.anicomgo.api.CommentApiTest | Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.201 s -- in com.anicomgo.api.CommentApiTest
+com.anicomgo.controller.HealthControllerTest | Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.025 s -- in com.anicomgo.controller.HealthControllerTest
+com.anicomgo.database.DatabaseConstraintTest | Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.127 s -- in com.anicomgo.database.DatabaseConstraintTest
+com.anicomgo.service.AnimeCacheManagerTest | Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.187 s -- in com.anicomgo.service.AnimeCacheManagerTest
 
 TOTAL | [INFO] Tests run: 43, Failures: 0, Errors: 0, Skipped: 0
-RESULT | BUILD SUCCESS
+RESULT | BUILD SUCCESS (MVN_EXIT=0)

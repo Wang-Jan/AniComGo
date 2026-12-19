@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import path from 'node:path';
 import {
     collectBrowserErrors,
     expectNoHorizontalOverflow,
@@ -118,6 +119,40 @@ test.describe('用户端核心流程', () => {
         await expect(page.locator('.profile-head')).toContainText(username);
         await expectNoHorizontalOverflow(page);
 
+        expect(errors, `browser errors: ${errors.join(' | ')}`).toEqual([]);
+    });
+
+    test('个人中心上传头像并持久化（TC-07 UI）', async ({ page }, testInfo) => {
+        const errors = collectBrowserErrors(page);
+        const suffix = `${testInfo.project.name}_${Date.now().toString().slice(-6)}`;
+        const username = `ava_${suffix}`;
+        const password = 'Ava@123456';
+        const posterPath = path.join(process.cwd(), 'public', 'gallery', 'anime', 'frieren.jpg');
+
+        await page.goto('/');
+        await expect(page.locator('.anime-card').first()).toBeVisible();
+        await registerViaUi(page, username, password);
+
+        await openNav(page, testInfo.project.name, '个人中心');
+        await expect(page).toHaveURL(/\/profile$/);
+        await expect(page.locator('.profile-head')).toContainText(username);
+        await expectNoHorizontalOverflow(page);
+
+        await page.locator('input[type="file"]').setInputFiles(posterPath);
+        await expect(page.locator('.profile-avatar-wrap img')).toHaveAttribute(
+            'src',
+            /\/uploads\/avatar\//,
+            { timeout: 15_000 }
+        );
+        await expect(page.locator('.ant-message-success', { hasText: '头像上传' })).toBeVisible();
+
+        await page.reload();
+        await expect(page.locator('.profile-head')).toContainText(username);
+        await expect(page.locator('.profile-avatar-wrap img')).toHaveAttribute(
+            'src',
+            /\/uploads\/avatar\//
+        );
+        await expectNoHorizontalOverflow(page);
         expect(errors, `browser errors: ${errors.join(' | ')}`).toEqual([]);
     });
 });

@@ -5,6 +5,7 @@ import {
     expectNoHorizontalOverflow,
     expectTouchTarget,
     loginViaUi,
+    openAdminNav,
 } from './helpers';
 
 async function readDashboardStats(page: import('@playwright/test').Page): Promise<Record<string, string>> {
@@ -147,6 +148,68 @@ test.describe('管理后台', () => {
         await expect(page.locator('.admin-mobile-card', { hasText: commentContent })).toHaveCount(0);
         await expectNoHorizontalOverflow(page);
 
+        expect(errors, `browser errors: ${errors.join(' | ')}`).toEqual([]);
+    });
+
+    test('管理员重置用户密码并调整角色（TC-22 UI）', async ({ page, request }, testInfo) => {
+        const errors = collectBrowserErrors(page);
+        const isMobile = testInfo.project.name === 'mobile';
+        const suffix = `${testInfo.project.name}_${Date.now().toString().slice(-6)}`;
+        const username = `adm_pwd_${suffix}`;
+        const originalPassword = 'Adm@123456';
+        const newPassword = 'Reset@123456';
+
+        const registerResponse = await request.post(`${API_BASE_URL}/auth/register`, {
+            data: { username, password: originalPassword },
+        });
+        expect(registerResponse.ok()).toBeTruthy();
+
+        await page.goto('/');
+        await expect(page.locator('.anime-card').first()).toBeVisible();
+        await loginViaUi(page, 'admin', 'Admin@123456');
+        await page.goto('/admin');
+        await expect(page.locator('.admin-dashboard-card').first()).toBeVisible();
+        await openAdminNav(page, testInfo.project.name, '用户管理');
+        await expect(page).toHaveURL(/\/admin\/users$/);
+
+        const userLocator = () =>
+            isMobile
+                ? page.locator('.admin-mobile-card', { hasText: username })
+                : page.locator('.ant-table-tbody tr.ant-table-row', { hasText: username });
+        await expect(userLocator()).toBeVisible();
+
+        await userLocator().locator('.user-reset-btn').click();
+        const modal = page.locator('.ant-modal-container');
+        await modal.waitFor({ state: 'visible' });
+        await modal.locator('input[type="password"]').fill(newPassword);
+        await modal.locator('.ant-modal-footer .ant-btn-primary').click();
+        await expect(page.locator('.ant-message-success', { hasText: '重置' })).toBeVisible();
+        await modal.waitFor({ state: 'hidden' });
+
+        await userLocator().locator('.user-role-btn').click();
+        const confirmButtons = page.locator('.ant-modal-confirm-btns .ant-btn');
+        await confirmButtons.last().click();
+        await expect(userLocator()).toContainText('管理员');
+
+        const newPasswordLogin = await request.post(`${API_BASE_URL}/auth/login`, {
+            data: { username, password: newPassword },
+        });
+        expect(newPasswordLogin.ok()).toBeTruthy();
+        expect((await newPasswordLogin.json()).code).toBe(200);
+
+        const adminLogin = await request.post(`${API_BASE_URL}/auth/login`, {
+            data: { username: 'admin', password: 'Admin@123456' },
+        });
+        const adminToken = (await adminLogin.json()).data.token as string;
+        const userSearch = await request.get(
+            `${API_BASE_URL}/admin/users?page=1&size=10&username=${encodeURIComponent(username)}`,
+            { headers: { Authorization: `Bearer ${adminToken}` } }
+        );
+        const userSearchJson = await userSearch.json();
+        expect(userSearchJson.data.records).toHaveLength(1);
+        expect(userSearchJson.data.records[0].role).toBe(1);
+
+        await expectNoHorizontalOverflow(page);
         expect(errors, `browser errors: ${errors.join(' | ')}`).toEqual([]);
     });
 });

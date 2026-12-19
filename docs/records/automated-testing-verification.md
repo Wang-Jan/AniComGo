@@ -4,6 +4,8 @@
 - 范围：后端 JUnit 5 / MockMvc / Mockito 集成与单元测试；前端 Vitest + React Testing Library 测试；Playwright（本机 Edge）PC/手机 E2E；测试数据清理与测试结果归档
 - 说明：目标 11 将据此产出正式《TC 用例表》《BUG 清单》《测试报告》并完成回归；本记录聚焦目标 10 的自动化测试代码、命令与原始结果。
 
+> **目标 11 增补说明**：目标 11 在 E2E 中补充 TC-07（头像上传并持久化）与 TC-22（重置密码/角色调整）PC/手机用例，并修复 BUG-12（`UserMgt` 重置密码弹窗 `useForm` 未连接告警）。最终 E2E 结果为 **11 passed / 1 skipped**（12 次执行，TC-30 按设计仅手机执行），后端 43/43、Vitest 23/23、lint 0/0 回归通过；正式交付文档为 `docs/testing/TC用例表.md`、`docs/testing/BUG清单.md`、`docs/testing/测试报告.md`，收口记录见 `docs/records/goal11-test-closure-verification.md`。
+
 ## 1. 测试技术栈与依赖
 
 | 层级 | 技术 | 版本/来源 |
@@ -71,7 +73,7 @@ Test Files  10 passed (10)
 TEST_EXIT=0
 ```
 
-## 4. Playwright E2E（PC 1440×900 + 手机 390×844，7 passed / 1 skipped）
+## 4. Playwright E2E（目标 10 阶段：PC 1440×900 + 手机 390×844，7 passed / 1 skipped；目标 11 增补后为 11 passed / 1 skipped）
 
 - 配置：`frontend/playwright.config.ts`，`testDir: e2e`，项目 `pc`（1440×900）与 `mobile`（390×844、`isMobile`、`hasTouch`），使用本机 Edge（可用 `E2E_BROWSER_PATH` 覆盖），输出 list/html/json 报告。
 - 运行脚本：`scripts/run-e2e.ps1`：创建临时库 `anicomgo_e2e_test` 并执行 `schema.sql` + `seed.sql`；保持 WSL 常驻并检查 Valkey PONG；按需构建后端 jar；以临时库/上传目录启动后端与 Vite；等待 `/health` 为 `UP` 且 Vite 就绪；执行 `npx playwright test`；结束后终止进程、删除临时库/上传目录、清空 Valkey。
@@ -110,7 +112,7 @@ E2E_EXIT=0
 | TC-04 | `AuthApiTest.tc04` | 已覆盖 |
 | TC-05 | `AuthApiTest.tc05` | 已覆盖 |
 | TC-06 | `AuthApiTest.tc06` + E2E 刷新恢复会话 | 已覆盖 |
-| TC-07 | `AuthApiTest.tc07`（资料+合法上传，含静态访问）；头像上传 UI 另见目标 8 记录 | 接口已覆盖，UI 手工证据沿用目标 8，目标 11 复核 |
+| TC-07 | `AuthApiTest.tc07`（资料+合法上传，含静态访问）+ 目标 11 新增 E2E 个人中心头像上传并持久化（pc/mobile） | 已覆盖（接口 + 双端 UI） |
 | TC-08 | `AuthApiTest.tc08` | 已覆盖 |
 | TC-09 | `AnimeApiTest.tc09` + E2E 首页 | 已覆盖 |
 | TC-10 | `AnimeApiTest.tc10` + E2E 搜索 | 已覆盖 |
@@ -125,7 +127,7 @@ E2E_EXIT=0
 | TC-19 | `CommentApiTest.tc19` | 已覆盖 |
 | TC-20 | `AnimeApiTest.tc20` | 已覆盖 |
 | TC-21 | `AnimeApiTest.tc21` | 已覆盖 |
-| TC-22 | `AdminApiTest.tc22`；管理后台 UI 证据见目标 9 记录 | 接口已覆盖，UI 手工证据沿用目标 9 |
+| TC-22 | `AdminApiTest.tc22` + 目标 11 新增 E2E 重置密码/角色调整（pc/mobile）+ 手机端禁用/启用 E2E | 已覆盖（接口 + 双端 UI） |
 | TC-23 | `CommentApiTest.tc23`；管理后台 UI 证据见目标 9 记录 | 接口已覆盖，UI 手工证据沿用目标 9 |
 | TC-24 | `AuthApiTest.tc24`（+ 多处响应无 password 断言） | 已覆盖 |
 | TC-25 | `AuthApiTest.tc07AndTc25_upload...` | 已覆盖 |

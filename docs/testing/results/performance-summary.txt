@@ -1,0 +1,26 @@
+Performance measurement for NFR-01 (cached endpoints, local environment)
+Environment: Windows 11, local backend :8080, MySQL anicomgo_test, Valkey localhost:6379 (cache warmed)
+Command: node perf-goal11.js -> 5 warm-up + 60 detail / 40 list sequential requests
+
+{
+  "timestamp": "2026-12-19T17:13:05.749Z",
+  "runtime": "Node v24.24.0",
+  "detail": {
+    "path": "/animes/3",
+    "requests": 60,
+    "avgMs": 8.83,
+    "p50Ms": 8.55,
+    "p95Ms": 11.58,
+    "maxMs": 12.61,
+    "minMs": 6.24
+  },
+  "list": {
+    "path": "/animes?page=1&size=5",
+    "requests": 40,
+    "avgMs": 7.9,
+    "p50Ms": 7.16,
+    "p95Ms": 10.96,
+    "maxMs": 17.13,
+    "minMs": 5.05
+  }
+}

@@ -320,7 +320,7 @@ const UserMgt: React.FC = () => {
                 confirmLoading={passwordSubmitting}
                 okText="确认重置"
                 cancelText="取消"
-                destroyOnHidden
+                forceRender
             >
                 <Form form={passwordForm} layout="vertical">
                     <Form.Item

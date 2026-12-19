@@ -71,3 +71,14 @@ export async function openNav(page: Page, projectName: string, label: string): P
         await page.locator('.site-nav-menu .ant-menu-item', { hasText: label }).click();
     }
 }
+
+export async function openAdminNav(page: Page, projectName: string, label: string): Promise<void> {
+    if (projectName === 'mobile') {
+        await page.locator('[aria-label="打开管理菜单"]').click();
+        const item = page.locator('.admin-drawer .ant-menu-item', { hasText: label });
+        await item.waitFor({ state: 'visible' });
+        await item.click();
+    } else {
+        await page.locator('.admin-sider .ant-menu-item', { hasText: label }).click();
+    }
+}

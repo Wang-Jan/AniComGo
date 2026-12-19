@@ -165,7 +165,7 @@
         {
           "title": "管理后台",
           "file": "admin-flows.spec.ts",
-          "line": 20,
+          "line": 21,
           "column": 6,
           "specs": [
             {
@@ -184,12 +184,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5765,
+                      "duration": 4804,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T17:04:44.495Z",
+                      "startTime": "2026-12-19T17:11:38.963Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -207,12 +207,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4278,
+                      "duration": 4063,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T17:05:01.064Z",
+                      "startTime": "2026-12-19T17:12:03.635Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -222,7 +222,7 @@
               ],
               "id": "2170336de5f1244da40e-d6adaa09de7bd6c35cad",
               "file": "admin-flows.spec.ts",
-              "line": 21,
+              "line": 22,
               "column": 5
             },
             {
@@ -238,7 +238,7 @@
                       "description": "TC-30 runs on the mobile project",
                       "location": {
                         "file": "C:\\Users\\31216\\Desktop\\AniComGo\\frontend\\e2e\\admin-flows.spec.ts",
-                        "line": 82,
+                        "line": 83,
                         "column": 14
                       }
                     }
@@ -251,19 +251,19 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "skipped",
-                      "duration": 187,
+                      "duration": 199,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T17:04:50.516Z",
+                      "startTime": "2026-12-19T17:11:44.005Z",
                       "annotations": [
                         {
                           "type": "skip",
                           "description": "TC-30 runs on the mobile project",
                           "location": {
                             "file": "C:\\Users\\31216\\Desktop\\AniComGo\\frontend\\e2e\\admin-flows.spec.ts",
-                            "line": 82,
+                            "line": 83,
                             "column": 14
                           }
                         }
@@ -284,12 +284,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8091,
+                      "duration": 8560,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T17:05:05.599Z",
+                      "startTime": "2026-12-19T17:12:07.917Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -299,7 +299,64 @@
               ],
               "id": "2170336de5f1244da40e-6ae3e99e68ebde8bd8dc",
               "file": "admin-flows.spec.ts",
-              "line": 81,
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "管理员重置用户密码并调整角色（TC-22 UI）",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "pc",
+                  "projectName": "pc",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5883,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-19T17:11:44.208Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8169,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-19T17:12:16.483Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2170336de5f1244da40e-b4e2ad589020a4813021",
+              "file": "admin-flows.spec.ts",
+              "line": 154,
               "column": 5
             }
           ]
@@ -316,7 +373,7 @@
         {
           "title": "用户端核心流程",
           "file": "user-flows.spec.ts",
-          "line": 10,
+          "line": 11,
           "column": 6,
           "specs": [
             {
@@ -335,12 +392,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3104,
+                      "duration": 2594,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T17:04:50.719Z",
+                      "startTime": "2026-12-19T17:11:50.123Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -358,12 +415,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4133,
+                      "duration": 3999,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T17:05:13.717Z",
+                      "startTime": "2026-12-19T17:12:24.673Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -373,7 +430,7 @@
               ],
               "id": "6e3ebd64b08dc3aea496-eb86ea69c813a9d39cfa",
               "file": "user-flows.spec.ts",
-              "line": 11,
+              "line": 12,
               "column": 5
             },
             {
@@ -392,12 +449,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6529,
+                      "duration": 5868,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T17:04:53.828Z",
+                      "startTime": "2026-12-19T17:11:52.725Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -415,12 +472,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7852,
+                      "duration": 7857,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-19T17:05:17.859Z",
+                      "startTime": "2026-12-19T17:12:28.679Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -430,7 +487,64 @@
               ],
               "id": "6e3ebd64b08dc3aea496-6de88583cc8dcf6cac81",
               "file": "user-flows.spec.ts",
-              "line": 57,
+              "line": 58,
+              "column": 5
+            },
+            {
+              "title": "个人中心上传头像并持久化（TC-07 UI）",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "pc",
+                  "projectName": "pc",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4379,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-19T17:11:58.601Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "mobile",
+                  "projectName": "mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5229,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-19T17:12:36.541Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6e3ebd64b08dc3aea496-ebc97a7efd74b1f51617",
+              "file": "user-flows.spec.ts",
+              "line": 125,
               "column": 5
             }
           ]
@@ -440,9 +554,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-19T17:04:44.016Z",
-    "duration": 42070.689999999995,
-    "expected": 7,
+    "startTime": "2026-12-19T17:11:38.546Z",
+    "duration": 63739.63,
+    "expected": 11,
     "skipped": 1,
     "unexpected": 0,
     "flaky": 0

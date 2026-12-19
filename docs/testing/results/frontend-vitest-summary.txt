@@ -1,17 +1,17 @@
-Frontend unit/component suite (Vitest 5 + React Testing Library + jsdom)
+Frontend unit/component suite (Vitest 5 + React Testing Library + jsdom) - final regression (Goal 11)
 Command: cd frontend; npm test
 
- ✓ src/context/AuthContext.test.tsx (3 tests) 51ms
- ✓ src/utils/animeUtils.test.ts (4 tests) 5ms
- ✓ src/services/apiTypes.test.ts (2 tests) 7ms
+ ✓ src/utils/useIsMobile.test.tsx (1 test) 29ms
+ ✓ src/utils/animeUtils.test.ts (4 tests) 12ms
+ ✓ src/context/AuthContext.test.tsx (3 tests) 154ms
  ✓ src/utils/watchListUtils.test.ts (2 tests) 5ms
- ✓ src/utils/useIsMobile.test.tsx (1 test) 16ms
- ✓ src/components/PageLayout.test.tsx (2 tests) 210ms
- ✓ src/components/AnimeCard.test.tsx (3 tests) 574ms
- ✓ src/components/AnimeCardProgress.test.tsx (3 tests) 670ms
- ✓ src/pages/admin/Dashboard.test.tsx (1 test) 685ms
- ✓ src/components/LoginModal.test.tsx (2 tests) 1337ms
+ ✓ src/services/apiTypes.test.ts (2 tests) 5ms
+ ✓ src/components/PageLayout.test.tsx (2 tests) 224ms
+ ✓ src/components/AnimeCard.test.tsx (3 tests) 662ms
+ ✓ src/pages/admin/Dashboard.test.tsx (1 test) 831ms
+ ✓ src/components/AnimeCardProgress.test.tsx (3 tests) 773ms
+ ✓ src/components/LoginModal.test.tsx (2 tests) 1486ms
  Test Files  10 passed (10)
       Tests  23 passed (23)
-   Duration  24.26s (import 78%, environment 14%, setup 5%, tests 3%)
+   Duration  28.10s (import 70%, environment 19%, setup 8%, tests 3%)
 RESULT | TEST_EXIT=0
