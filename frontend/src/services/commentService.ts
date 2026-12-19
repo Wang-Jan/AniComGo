@@ -1,113 +1,150 @@
 import apiClient from './apiClient';
 import type { Comment } from '../data/Model';
+import type { ApiResponse, PageData } from './apiTypes';
 
-interface PageHelper<T> {
-    list: T[];
+interface ApiComment {
+    id: number;
+    userId: number;
+    animeId: number;
+    parentId?: number | null;
+    content: string;
+    likesCount?: number;
+    status: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+}
+
+export interface CommentListResult {
+    list: Comment[];
     total: number;
 }
 
+export interface CommentLikeResult {
+    commentId?: number;
+    likesCount?: number;
+    liked?: boolean;
+}
+
+export interface CommentAuditFilters {
+    status?: number;
+    keyword?: string;
+}
+
+const mapCommentFromApi = (comment: ApiComment): Comment => ({
+    id: comment.id,
+    user_id: comment.userId,
+    anime_id: comment.animeId,
+    parent_id: comment.parentId ?? null,
+    content: comment.content,
+    likes_count: comment.likesCount ?? 0,
+    status: comment.status,
+    created_at: comment.createdAt || '',
+    updated_at: comment.updatedAt || '',
+});
+
+const ensureSuccess = (response: ApiResponse<unknown>, fallback: string): void => {
+    if (response.code !== 200) {
+        throw new Error(response.message || fallback);
+    }
+};
+
 const commentService = {
-    // Audit related
-    getCommentsToAudit: async (page = 1, size = 10): Promise<PageHelper<Comment>> => {
+    getCommentsToAudit: async (
+        page = 1,
+        size = 10,
+        filters: CommentAuditFilters = {}
+    ): Promise<CommentListResult> => {
+        const params: Record<string, string | number> = { page, size };
+        if (filters.status !== undefined) params.status = filters.status;
+        if (filters.keyword) params.keyword = filters.keyword;
+        const response = await apiClient.get('/admin/comments', { params }) as unknown as ApiResponse<PageData<ApiComment>>;
+        ensureSuccess(response, '加载评论失败');
+        return {
+            list: response.data.records.map(mapCommentFromApi),
+            total: response.data.total,
+        };
+    },
+
+    auditComment: async (commentId: number, visible: boolean): Promise<void> => {
+        const response = await apiClient.patch(`/admin/comments/${commentId}/status`, {
+            status: visible ? 1 : 0,
+        }) as unknown as ApiResponse<unknown>;
+        ensureSuccess(response, '审核评论失败');
+    },
+
+    batchAuditComments: async (ids: number[], visible: boolean): Promise<void> => {
+        const response = await apiClient.patch('/admin/comments/status/batch', {
+            ids,
+            status: visible ? 1 : 0,
+        }) as unknown as ApiResponse<unknown>;
+        ensureSuccess(response, '批量审核评论失败');
+    },
+
+    deleteCommentAdmin: async (commentId: number): Promise<void> => {
+        const response = await apiClient.delete(`/admin/comments/${commentId}`) as unknown as ApiResponse<unknown>;
+        ensureSuccess(response, '删除评论失败');
+    },
+
+    getComments: async (
+        page = 1,
+        size = 10,
+        animeId?: number | string,
+        userId?: number
+    ): Promise<CommentListResult> => {
         try {
-            // Using the new admin endpoint for querying all comments
-            const response: any = await apiClient.get('/admin/comments', { params: { page, size } });
-            if (response.code === 200) {
-                 return {
-                   list: response.data.records,
-                   total: response.data.total
-               };
-            }
-             return { list: [], total: 0 };
+            const params: Record<string, string | number> = { page, size };
+            if (animeId) params.animeId = Number(animeId);
+            if (userId) params.userId = userId;
+            const response = await apiClient.get('/comments', { params }) as unknown as ApiResponse<PageData<ApiComment>>;
+            ensureSuccess(response, '加载评论失败');
+            return {
+                list: response.data.records.map(mapCommentFromApi),
+                total: response.data.total,
+            };
         } catch (error) {
-            console.error("Failed to fetch comments", error);
+            console.error('Failed to load comments', error);
             return { list: [], total: 0 };
         }
     },
 
-    auditComment: async (commentId: number, approved: boolean) => {
-        // Using the new PATCH admin endpoint: PATCH /admin/comments/{id}/status { status: 1 (visible) | 0 (hidden) }
-        const status = approved ? 1 : 0; 
-        return apiClient.patch(`/admin/comments/${commentId}/status`, { status });
-    },
-
-    // Public / User methods
-    getComments: async (page = 1, size = 10, animeId?: number | string): Promise<PageHelper<Comment>> => {
+    getCommentLikeStatus: async (commentId: number): Promise<CommentLikeResult> => {
         try {
-            const params: any = { page, size };
-            if (animeId) params.animeId = animeId;
-            const response: any = await apiClient.get('/comments', { params });
-            if (response.code === 200) {
-                 const records = response.data.records.map((c: any) => ({
-                     ...c,
-                     user_id: c.userId ?? c.user_id,
-                     anime_id: c.animeId ?? c.anime_id,
-                     parent_id: c.parentId ?? c.parent_id ?? null,
-                     likes_count: c.likesCount ?? c.likes_count ?? 0,
-                     created_at: c.createdAt ?? c.created_at ?? '',
-                     updated_at: c.updatedAt ?? c.updated_at ?? '',
-                 }));
-                 return {
-                   list: records,
-                   total: response.data.total
-               };
-            }
-             return { list: [], total: 0 };
-        } catch (error) {
-            console.error("Failed to fetch comments", error);
-            return { list: [], total: 0 };
-        }
-    },
-
-    getCommentLikeStatus: async (commentId: number): Promise<{likesCount?: number; liked?: boolean}> => {
-        try {
-            const response: any = await apiClient.get(`/comments/${commentId}/like-status`);
-            if (response.code === 200) {
-                 return response.data;
-            }
+            const response = await apiClient.get(`/comments/${commentId}/like-status`) as unknown as ApiResponse<CommentLikeResult>;
+            return response.code === 200 ? response.data : {};
+        } catch {
             return {};
-        } catch(error) {
-             return {};
         }
     },
 
     addComment: async (animeId: number, content: string, parentId?: number): Promise<boolean> => {
         try {
-            const payload: any = { animeId, content };
+            const payload: Record<string, string | number> = { animeId, content };
             if (parentId) payload.parentId = parentId;
-            const response: any = await apiClient.post('/comments', payload);
+            const response = await apiClient.post('/comments', payload) as unknown as ApiResponse<unknown>;
             return response.code === 200;
         } catch (error) {
-             console.error("Failed to add comment", error);
-             return false;
+            console.error('Failed to add comment', error);
+            return false;
         }
     },
 
-    likeComment: async (commentId: number): Promise<{likesCount?: number; liked?: boolean}> => {
+    likeComment: async (commentId: number): Promise<CommentLikeResult> => {
         try {
-            const response: any = await apiClient.patch(`/comments/${commentId}/like`);
-            if (response.code === 200) {
-                 return response.data;
-            }
+            const response = await apiClient.patch(`/comments/${commentId}/like`) as unknown as ApiResponse<CommentLikeResult>;
+            return response.code === 200 ? response.data : {};
+        } catch {
             return {};
-        } catch(error) {
-             console.error("Failed to like comment", error);
-             return {};
         }
     },
 
-    unlikeComment: async (commentId: number): Promise<{likesCount?: number; liked?: boolean}> => {
+    unlikeComment: async (commentId: number): Promise<CommentLikeResult> => {
         try {
-             const response: any = await apiClient.delete(`/comments/${commentId}/like`);
-             if (response.code === 200) {
-                  return response.data;
-             }
-             return {};
-        } catch(error) {
-             console.error("Failed to unlike comment", error);
-             return {};
+            const response = await apiClient.delete(`/comments/${commentId}/like`) as unknown as ApiResponse<CommentLikeResult>;
+            return response.code === 200 ? response.data : {};
+        } catch {
+            return {};
         }
-    }
+    },
 };
 
 export default commentService;

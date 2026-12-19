@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { App, Modal, Form, Input, Button, theme } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 import authService from '../services/authService';
 
 interface AuthFormValues {

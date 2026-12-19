@@ -82,6 +82,22 @@ wsl -d Ubuntu-24.04 -u root -- bash -lc "cd /mnt/c/Users/31216/Desktop/AniComGo 
 - Docker 镜像与数据位于 WSL 发行版虚拟磁盘内；Windows 项目目录挂载在 `/mnt/c/Users/31216/Desktop/AniComGo`。
 - 若需彻底卸载环境：`wsl --unregister Ubuntu-24.04`，不会影响 Windows 系统。
 
+### 4.1 WSL 空闲关闭导致 Valkey 停止的修复
+
+实测发现 Windows 端执行一次性 `wsl` 命令后，若没有保持 WSL 前台会话，WSL2 虚拟机可能在空闲后自动关闭，导致 `localhost:6379` 连接被拒绝（后端会记录 Lettuce `Connection refused` 并按缓存降级逻辑回源数据库）。
+
+- 已在 `C:\Users\31216\.wslconfig` 增加：
+  ```ini
+  [wsl2]
+  vmIdleTimeout=86400000
+  ```
+  将 VM 空闲关闭延长到 24 小时；`wsl --shutdown` 后重新启动验证 `valkey-cli ping -> PONG`，Windows `127.0.0.1:6379` 可连接。
+- 长跑测试或演示时，可额外保持一个 WSL 会话：
+  ```powershell
+  Start-Process wsl.exe -ArgumentList '-d','Ubuntu-24.04','-u','root','--','sleep','infinity' -WindowStyle Hidden
+  ```
+  演示结束后结束该进程即可（目标 12 会在部署脚本中统一处理服务拉起与健康检查）。
+
 ## 5. 旧库重置与清理
 
 - 旧库 `anicomgo` 已先备份到 `C:\Users\31216\AppData\Local\Temp\anicomgo_legacy_backup_20261219_232833.sql`（本地临时备份，未入库），随后用 `database/schema.sql` + `database/seed.sql` 重建。

@@ -153,6 +153,12 @@ const mapAnimeToApi = (anime: Partial<Anime>): Record<string, unknown> => ({
     studios: joinNames(anime.studios),
 });
 
+const ensureSuccess = (response: ApiResponse<unknown>, fallback: string): void => {
+    if (response.code !== 200) {
+        throw new Error(response.message || fallback);
+    }
+};
+
 const animeService = {
     // 分页获取番剧列表
     getAnimes: async (page = 1, size = 10, keyword?: string, status?: number): Promise<{ list: Anime[]; total: number }> => {
@@ -184,23 +190,23 @@ const animeService = {
     },
 
     // Admin: Create Anime
-    createAnime: async (anime: Partial<Anime>): Promise<boolean> => {
+    createAnime: async (anime: Partial<Anime>): Promise<void> => {
         const payload = mapAnimeToApi(anime);
         const response = await apiClient.post('/animes', payload) as unknown as ApiResponse<unknown>;
-        return response.code === 200;
+        ensureSuccess(response, '新增番剧失败');
     },
 
     // Admin: Update Anime
-    updateAnime: async (id: number, anime: Partial<Anime>): Promise<boolean> => {
+    updateAnime: async (id: number, anime: Partial<Anime>): Promise<void> => {
         const payload = mapAnimeToApi(anime);
         const response = await apiClient.put(`/animes/${id}`, payload) as unknown as ApiResponse<unknown>;
-        return response.code === 200;
+        ensureSuccess(response, '修改番剧失败');
     },
 
     // Admin: Delete Anime
-    deleteAnime: async (id: number): Promise<boolean> => {
+    deleteAnime: async (id: number): Promise<void> => {
         const response = await apiClient.delete(`/animes/${id}`) as unknown as ApiResponse<unknown>;
-        return response.code === 200;
+        ensureSuccess(response, '删除番剧失败');
     },
 };
 

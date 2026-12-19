@@ -30,7 +30,7 @@ import { type Anime, type Collection, type Comment, getRatingLevel } from '../da
 import animeService from '../services/animeService';
 import userService from '../services/userService';
 import commentService from '../services/commentService';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 import PageLayout from '../components/PageLayout';
 
 const { Title, Paragraph } = Typography;
@@ -457,7 +457,7 @@ const AnimeDetailPage: React.FC = () => {
                                         }}
                                     >
                                         <div className="comment-head">
-                                            <Avatar src={item.user?.avatar} icon={<UserOutlined />} />
+                                            <Avatar src={item.user?.avatar || undefined} icon={<UserOutlined />} />
                                             <div className="comment-meta">
                                                 <div className="comment-author">
                                                     {item.user?.username || `用户${item.user_id}`}

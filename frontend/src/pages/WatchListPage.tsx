@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { App, Button, Col, Empty, Row, Spin, Tabs, theme } from 'antd';
 import { CheckCircleOutlined, FireOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 import userService from '../services/userService';
 import type { Collection } from '../data/Model';
 import AnimeCardProgress from '../components/AnimeCardProgress';

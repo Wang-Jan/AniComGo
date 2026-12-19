@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
-import {useAuth} from "../context/AuthContext.tsx";
+import { useAuth } from '../context/auth-context';
 
 const AdminRoute: React.FC = () => {
     const { user, isAuthenticated } = useAuth();
@@ -21,5 +21,4 @@ const AdminRoute: React.FC = () => {
 };
 
 export default AdminRoute;
-
 

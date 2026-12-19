@@ -23,7 +23,7 @@ import {
     VideoCameraOutlined,
 } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 
 const { Header } = Layout;
 
@@ -216,7 +216,7 @@ const NavPage: React.FC = () => {
                                     aria-label="用户菜单"
                                 >
                                     <Avatar
-                                        src={user?.avatar_url}
+                                        src={user?.avatar_url || undefined}
                                         icon={<UserOutlined />}
                                         style={{ backgroundColor: token.colorPrimary }}
                                     />

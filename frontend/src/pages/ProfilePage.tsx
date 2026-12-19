@@ -21,7 +21,7 @@ import {
     UserOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/auth-context';
 import AnimeCardProgress from '../components/AnimeCardProgress';
 import PageLayout from '../components/PageLayout';
 import { getUpdateInfo } from '../utils/animeUtils';
