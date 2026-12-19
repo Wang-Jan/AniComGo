@@ -6,13 +6,15 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: '0.0.0.0',
-    allowedHosts: ['frp-dog.com'],
     proxy: {
       '/api': {
-        target: 'https://frp-dry.com:29960',
+        target: 'http://localhost:8080',
         changeOrigin: true,
-        secure: false,
         rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+      '/uploads': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
       },
     },
   },
