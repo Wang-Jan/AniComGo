@@ -2,6 +2,7 @@ package com.anicomgo.service.impl;
 
 import com.anicomgo.common.exception.BusinessException;
 import com.anicomgo.common.result.ResultCode;
+import com.anicomgo.common.config.CacheConfig;
 import com.anicomgo.dto.anime.AnimeCharacterRow;
 import com.anicomgo.dto.anime.AnimeRequest;
 import com.anicomgo.dto.anime.AnimeResponse;
@@ -17,6 +18,7 @@ import com.anicomgo.entity.Animes;
 import com.anicomgo.mapper.AnimeRelationMapper;
 import com.anicomgo.mapper.AnimesMapper;
 import com.anicomgo.service.AnimesService;
+import com.anicomgo.service.AnimeCacheManager;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -31,17 +33,24 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.cache.annotation.Cacheable;
 
 @Service
 public class AnimesServiceImpl extends ServiceImpl<AnimesMapper, Animes> implements AnimesService {
 
     private final AnimeRelationMapper animeRelationMapper;
+    private final AnimeCacheManager animeCacheManager;
 
-    public AnimesServiceImpl(AnimeRelationMapper animeRelationMapper) {
+    public AnimesServiceImpl(AnimeRelationMapper animeRelationMapper, AnimeCacheManager animeCacheManager) {
         this.animeRelationMapper = animeRelationMapper;
+        this.animeCacheManager = animeCacheManager;
     }
 
     @Override
+    @Cacheable(
+            cacheNames = CacheConfig.ANIME_LIST_CACHE,
+            key = "#page + ':' + #size + ':' + (#title == null || #title.trim().isEmpty() ? 'all' : #title.trim()) + ':' + (#status == null ? 'all' : #status)"
+    )
     public PageResponse<AnimeResponse> pageAnimeResponses(long page, long size, String title, Integer status) {
         Page<Animes> pageRequest = new Page<>(page, size);
         LambdaQueryWrapper<Animes> queryWrapper = new LambdaQueryWrapper<>();
@@ -64,6 +73,7 @@ public class AnimesServiceImpl extends ServiceImpl<AnimesMapper, Animes> impleme
     }
 
     @Override
+    @Cacheable(cacheNames = CacheConfig.ANIME_DETAIL_CACHE, key = "#animeId")
     public AnimeResponse getAnimeResponse(Long animeId) {
         Animes anime = getById(animeId);
         if (anime == null) {
@@ -81,6 +91,7 @@ public class AnimesServiceImpl extends ServiceImpl<AnimesMapper, Animes> impleme
         }
         syncTags(anime.getId(), request.getTags());
         syncStudios(anime.getId(), request.getStudios());
+        animeCacheManager.evictAfterCommit(anime.getId());
     }
 
     @Override
@@ -98,6 +109,7 @@ public class AnimesServiceImpl extends ServiceImpl<AnimesMapper, Animes> impleme
         }
         syncTags(animeId, request.getTags());
         syncStudios(animeId, request.getStudios());
+        animeCacheManager.evictAfterCommit(animeId);
     }
 
     @Override
@@ -115,6 +127,7 @@ public class AnimesServiceImpl extends ServiceImpl<AnimesMapper, Animes> impleme
         if (!removeById(animeId)) {
             throw new BusinessException(ResultCode.ERROR, "删除番剧失败");
         }
+        animeCacheManager.evictAfterCommit(animeId);
     }
 
     private Map<Long, AnimeResponse> assemble(List<Animes> animes) {

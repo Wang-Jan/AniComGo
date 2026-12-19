@@ -8,6 +8,14 @@ spring:
     multipart:
       max-file-size: ${UPLOAD_MAX_FILE_SIZE:2MB}
       max-request-size: ${UPLOAD_MAX_REQUEST_SIZE:2MB}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: ${REDIS_TIMEOUT:2s}
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:2s}
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/anicomgo?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai}
     username: ${DB_USERNAME:root}
