@@ -1,7 +1,7 @@
 package com.anicomgo.controller;
 
 import com.anicomgo.common.result.Result;
-import com.anicomgo.service.AvatarStorageService;
+import com.anicomgo.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class UploadController {
 
-    private final AvatarStorageService avatarStorageService;
+    private final FileStorageService fileStorageService;
 
     @PostMapping
     public Result<String> upload(
@@ -23,7 +23,7 @@ public class UploadController {
             @RequestParam(value = "type", required = false) String type
     ) {
         String finalType = StringUtils.hasText(type) ? type : "common";
-        String url = avatarStorageService.storeFile(file, finalType);
+        String url = fileStorageService.storeFile(file, finalType);
         return Result.success(url);
     }
 }

@@ -19,6 +19,8 @@ public interface UsersService extends IService<Users> {
 
     UserProfileResponse getProfile(Long userId);
 
+    UserProfileResponse toProfile(Users user);
+
     UserProfileResponse updateProfile(Long userId, UpdateProfileRequest request);
 
     void changePassword(Long userId, ChangePasswordRequest request);

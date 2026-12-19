@@ -239,8 +239,7 @@ const AnimeDetailPage: React.FC = () => {
             title: `确定给这部番剧 ${value} 分吗？`,
             content: '这也将同步更新您的观看进度状态。', // Or just confirm
             onOk: async () => {
-                const success = await userService.updateCollection(collection.id, {
-                    animeId: anime.id,
+                const success = await userService.updateCollection(anime.id, {
                     rating: value,
                     progress: collection.progress // Keep progress same
                 });
@@ -591,4 +590,3 @@ const AnimeDetailPage: React.FC = () => {
 };
 
 export default AnimeDetailPage;
-

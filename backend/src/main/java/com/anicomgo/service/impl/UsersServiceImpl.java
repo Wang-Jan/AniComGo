@@ -118,7 +118,8 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
         }
     }
 
-    private UserProfileResponse toProfile(Users user) {
+    @Override
+    public UserProfileResponse toProfile(Users user) {
         return UserProfileResponse.builder()
                 .id(user.getId())
                 .username(user.getUsername())
@@ -126,6 +127,8 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
                 .bio(user.getBio())
                 .role(user.getRole())
                 .status(user.getStatus())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
                 .build();
     }
 

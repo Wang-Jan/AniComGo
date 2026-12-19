@@ -78,18 +78,17 @@ const authService = {
     // Check auth status from server
     checkAuth: async (): Promise<User | null> => {
       try {
-        const response: any = await apiClient.get('/users/me'); 
+        const response: any = await apiClient.get('/auth/me');
         if (response.code === 200) {
            const user = mapUserFromApi(response.data);
            localStorage.setItem('user', JSON.stringify(user));
            return user;
         }
         return null;
-      } catch (error) {
+      } catch {
         return null;
       }
     }
 };
 
 export default authService;
-

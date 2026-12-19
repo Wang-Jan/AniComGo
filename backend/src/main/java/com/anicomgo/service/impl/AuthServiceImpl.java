@@ -84,6 +84,8 @@ public class AuthServiceImpl implements AuthService {
                         .bio(user.getBio())
                         .role(user.getRole())
                         .status(user.getStatus())
+                        .createdAt(user.getCreatedAt())
+                        .updatedAt(user.getUpdatedAt())
                         .build())
                 .build();
     }

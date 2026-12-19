@@ -7,6 +7,28 @@ interface PageHelper<T> {
   total: number;
 }
 
+interface ApiUser {
+    id: number;
+    username: string;
+    avatarUrl?: string | null;
+    bio?: string | null;
+    role: number;
+    status: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+}
+
+const mapUserFromApi = (data: ApiUser): User => ({
+    id: data.id,
+    username: data.username,
+    avatar_url: data.avatarUrl || '',
+    bio: data.bio || '',
+    role: data.role,
+    status: data.status,
+    created_at: data.createdAt || '',
+    updated_at: data.updatedAt || '',
+});
+
 const userService = {
     getUsers: async (page = 1, size = 10): Promise<PageHelper<User>> => {
         try {
@@ -14,7 +36,7 @@ const userService = {
             const response: any = await apiClient.get('/admin/users', { params: { page, size } });
             if (response.code === 200) {
                return {
-                   list: response.data.records,
+                   list: response.data.records.map(mapUserFromApi),
                    total: response.data.total
                };
             }
@@ -30,10 +52,10 @@ const userService = {
        return apiClient.patch(`/admin/users/${userId}/status`, { status });
     },
 
-    updateMe: async (data: Partial<User>) => {
+    updateMe: async (data: { username: string; avatarUrl?: string; bio?: string }): Promise<User> => {
         const response: any = await apiClient.put('/users/me', data);
         if(response.code === 200) {
-            return response.data;
+            return mapUserFromApi(response.data);
         }
         throw new Error(response.message || 'Update failed');
     },
@@ -103,32 +125,17 @@ const userService = {
         }
     },
 
-    // Update collection status (e.g. rating, progress)
-    // Note: API might not support direct update via PUT, might need DELETE+POST or specific endpoint if documented later.
-    // Assuming we can re-post or there's an undocumented update for now, or just use addCollection if backend handles upsert.
-    // If backend returns 400 on duplicate, we can't use addCollection for update.
-    // We will assume for now we can't easily update without delete/add unless we find a PUT endpoint.
-    // Wait, let's try to infer if we can update rating. 
-    // If the user is already collecting, we might not be able to update rating without re-adding.
-    // For now, I'll add a helper to catch 400 and maybe try delete/add if needed, or just fail.
-    updateCollection: async (id: number, data: { progress?: number, rating?: number, animeId: number }): Promise<boolean> => {
-        // If there is a collection ID, we ideally use it. But if the API is 'add collection', we use animeId.
-        // If we want to update rating, we might need to delete old and add new if no PATCH/PUT exists.
-        // Let's try to just 'add' with new data and see if it updates (if backend is smart) or fails.
-        // If it fails with "Duplicate", we might need to delete then add.
-        // For safety, let's just try add first.
+    // Update collection progress and/or rating without deleting the collection record.
+    updateCollection: async (animeId: number, data: { progress?: number; rating?: number }): Promise<boolean> => {
         try {
-            // Note: The API doc says POST /collections takes animeId, progress, rating.
-            // If it returns 400 duplicate, we should probably delete the old one first if we have the ID.
-            if (id) {
-               // Try delete first
-               await apiClient.delete(`/collections/${id}`);
+            const payload: { progress?: number; rating?: number } = {};
+            if (data.progress !== undefined) {
+                payload.progress = data.progress;
             }
-            const response: any = await apiClient.post('/collections', { 
-                animeId: data.animeId, 
-                progress: data.progress, 
-                rating: data.rating 
-            });
+            if (data.rating !== undefined) {
+                payload.rating = data.rating;
+            }
+            const response: any = await apiClient.put(`/collections/anime/${animeId}`, payload);
             return response.code === 200;
         } catch (error) {
              console.error("Failed to update collection", error);

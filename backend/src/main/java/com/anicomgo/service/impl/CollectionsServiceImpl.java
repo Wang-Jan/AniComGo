@@ -3,6 +3,7 @@ package com.anicomgo.service.impl;
 import com.anicomgo.common.exception.BusinessException;
 import com.anicomgo.common.result.ResultCode;
 import com.anicomgo.dto.collection.CollectionCreateRequest;
+import com.anicomgo.dto.collection.UpdateCollectionRequest;
 import com.anicomgo.dto.collection.UpdateCollectionProgressRequest;
 import com.anicomgo.entity.Animes;
 import com.anicomgo.entity.Collections;
@@ -70,11 +71,24 @@ public class CollectionsServiceImpl extends ServiceImpl<CollectionsMapper, Colle
     @Override
     @Transactional
     public Collections updateCollectionProgress(Long currentUserId, Long animeId, UpdateCollectionProgressRequest request) {
+        UpdateCollectionRequest updateRequest = new UpdateCollectionRequest();
+        updateRequest.setProgress(request.getProgress());
+        return updateCollection(currentUserId, animeId, updateRequest);
+    }
+
+    @Override
+    @Transactional
+    public Collections updateCollection(Long currentUserId, Long animeId, UpdateCollectionRequest request) {
+        if (request.getProgress() == null && request.getRating() == null) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "观看进度和评分不能同时为空");
+        }
         Animes anime = animesService.getById(animeId);
         if (anime == null) {
             throw new BusinessException(ResultCode.NOT_FOUND, "番剧不存在");
         }
-        if (anime.getTotalEpisodes() != null && request.getProgress() > anime.getTotalEpisodes()) {
+        if (request.getProgress() != null
+                && anime.getTotalEpisodes() != null
+                && request.getProgress() > anime.getTotalEpisodes()) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "观看进度不能超过总集数");
         }
 
@@ -85,9 +99,14 @@ public class CollectionsServiceImpl extends ServiceImpl<CollectionsMapper, Colle
             throw new BusinessException(ResultCode.NOT_FOUND, "收藏不存在");
         }
 
-        collection.setProgress(request.getProgress());
+        if (request.getProgress() != null) {
+            collection.setProgress(request.getProgress());
+        }
+        if (request.getRating() != null) {
+            collection.setRating(request.getRating());
+        }
         if (!updateById(collection)) {
-            throw new BusinessException(ResultCode.ERROR, "修改追番进度失败");
+            throw new BusinessException(ResultCode.ERROR, "修改追番信息失败");
         }
         return collection;
     }

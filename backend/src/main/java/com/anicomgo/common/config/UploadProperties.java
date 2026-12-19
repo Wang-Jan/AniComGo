@@ -19,7 +19,7 @@ public class UploadProperties {
     private String savePath = "uploads";
 
     @NotBlank
-    private String baseUrl = "http://127.0.0.1:9000/";
+    private String baseUrl = "/uploads/";
 
     @Min(1)
     private long maxSizeBytes = 2 * 1024 * 1024;

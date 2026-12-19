@@ -4,6 +4,7 @@ import com.anicomgo.common.result.Result;
 import com.anicomgo.common.security.AuthUser;
 import com.anicomgo.common.security.SecurityUtils;
 import com.anicomgo.dto.collection.CollectionCreateRequest;
+import com.anicomgo.dto.collection.UpdateCollectionRequest;
 import com.anicomgo.dto.collection.UpdateCollectionProgressRequest;
 import com.anicomgo.entity.Collections;
 import com.anicomgo.service.CollectionsService;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,11 +37,13 @@ public class CollectionsController {
     public Result<Page<Collections>> list(
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "页码不能小于 1") long page,
             @RequestParam(defaultValue = "5") @Min(value = 1, message = "每页条数不能小于 1") long size,
-            @RequestParam(required = false) @Min(value = 1, message = "用户 ID 不合法") Long userId
+            @RequestParam(required = false) @Min(value = 1, message = "番剧 ID 不合法") Long animeId
     ) {
+        Long currentUserId = SecurityUtils.getCurrentUserId();
         Page<Collections> pageRequest = new Page<>(page, size);
         LambdaQueryWrapper<Collections> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(userId != null, Collections::getUserId, userId);
+        queryWrapper.eq(Collections::getUserId, currentUserId);
+        queryWrapper.eq(animeId != null, Collections::getAnimeId, animeId);
         queryWrapper.orderByDesc(Collections::getCreatedAt);
 
         return Result.success(collectionsService.page(pageRequest, queryWrapper));
@@ -67,6 +71,19 @@ public class CollectionsController {
                 request
         );
         return Result.success("修改追番进度成功", collection);
+    }
+
+    @PutMapping("/anime/{animeId}")
+    public Result<Collections> update(
+            @PathVariable @Min(value = 1, message = "番剧 ID 不合法") Long animeId,
+            @Valid @RequestBody UpdateCollectionRequest request
+    ) {
+        Collections collection = collectionsService.updateCollection(
+                SecurityUtils.getCurrentUserId(),
+                animeId,
+                request
+        );
+        return Result.success("修改追番信息成功", collection);
     }
 
     @DeleteMapping("/{id}")

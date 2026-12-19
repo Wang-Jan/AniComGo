@@ -17,7 +17,7 @@ const { Content, Footer } = Layout;
 const ProfilePage: React.FC = () => {
     const { token } = theme.useToken();
     const navigate = useNavigate();
-    const { isAuthenticated, openLoginModal, logout, user } = useAuth();
+    const { isAuthenticated, openLoginModal, logout, user, updateUser } = useAuth();
     
     const [collections, setCollections] = useState<Collection[]>([]);
     const [avatarUrl, setAvatarUrl] = useState(user?.avatar_url || '');
@@ -67,9 +67,10 @@ const ProfilePage: React.FC = () => {
     const { watching, completed } = processUserWatchList(validCollections);
 
     const handleBeforeUpload = async (file: RcFile) => { // Make async
-        const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
-        if (!isJpgOrPng) {
-            message.error('只支持 JPG/PNG 格式!');
+        const isSupportedImage =
+            file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp';
+        if (!isSupportedImage) {
+            message.error('只支持 JPG/PNG/WebP 格式!');
             return Upload.LIST_IGNORE;
         }
         const isLt2M = file.size / 1024 / 1024 < 2;
@@ -80,12 +81,17 @@ const ProfilePage: React.FC = () => {
 
         try {
             // Upload image to generic file service
-            const url = await fileService.uploadImage(file);
+            const url = await fileService.uploadImage(file, 'avatar');
             setAvatarUrl(url);
             
             // Update user profile with new avatar URL
             if(user) {
-                await userService.updateMe({ ...user, avatar_url: url });
+                const updatedUser = await userService.updateMe({
+                    username: user.username,
+                    avatarUrl: url,
+                    bio: user.bio || '',
+                });
+                updateUser(updatedUser);
                 message.success('头像上传成功!');
             }
         } catch (error) {

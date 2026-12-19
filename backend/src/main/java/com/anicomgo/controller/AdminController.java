@@ -45,7 +45,7 @@ public class AdminController {
     private final UsersService usersService;
 
     @GetMapping("/users")
-    public Result<IPage<Users>> users(
+    public Result<IPage<UserProfileResponse>> users(
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "页码不能小于 1") long page,
             @RequestParam(defaultValue = "10") @Min(value = 1, message = "每页条数不能小于 1") long size,
             @RequestParam(required = false) String username,
@@ -65,7 +65,11 @@ public class AdminController {
         queryWrapper.eq(role != null, Users::getRole, role);
         queryWrapper.eq(status != null, Users::getStatus, status);
         queryWrapper.orderByDesc(Users::getCreatedAt);
-        return Result.success(usersService.page(pageRequest, queryWrapper));
+
+        IPage<Users> userPage = usersService.page(pageRequest, queryWrapper);
+        Page<UserProfileResponse> responsePage = new Page<>(userPage.getCurrent(), userPage.getSize(), userPage.getTotal());
+        responsePage.setRecords(userPage.getRecords().stream().map(usersService::toProfile).toList());
+        return Result.success(responsePage);
     }
 
     @GetMapping("/users/{id}")

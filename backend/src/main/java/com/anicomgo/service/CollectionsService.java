@@ -1,6 +1,7 @@
 package com.anicomgo.service;
 
 import com.anicomgo.dto.collection.CollectionCreateRequest;
+import com.anicomgo.dto.collection.UpdateCollectionRequest;
 import com.anicomgo.dto.collection.UpdateCollectionProgressRequest;
 import com.anicomgo.entity.Collections;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -20,6 +21,8 @@ public interface CollectionsService extends IService<Collections> {
     Collections getCurrentUserCollectionByAnimeId(Long currentUserId, Long animeId);
 
     Collections updateCollectionProgress(Long currentUserId, Long animeId, UpdateCollectionProgressRequest request);
+
+    Collections updateCollection(Long currentUserId, Long animeId, UpdateCollectionRequest request);
 
     void deleteCollection(Long currentUserId, boolean admin, Long collectionId);
 

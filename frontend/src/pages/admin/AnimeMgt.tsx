@@ -171,7 +171,7 @@ const AnimeMgt: React.FC = () => {
                      if (file.originFileObj) {
                          // New file uploaded
                          try {
-                             const url: string = await fileService.uploadImage(file.originFileObj as File);
+        const url: string = await fileService.uploadImage(file.originFileObj as File, 'poster');
                              posterUrl = url;
                          } catch (uploadError) {
                              message.error('图片上传失败');
@@ -341,4 +341,3 @@ const AnimeMgt: React.FC = () => {
 };
 
 export default AnimeMgt;
-

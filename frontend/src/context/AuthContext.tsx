@@ -6,6 +6,7 @@ interface AuthContextType {
     user: User | null;
     token: string | null;
     login: (token: string, user: User) => void;
+    updateUser: (user: User) => void;
     logout: () => void;
     isAuthenticated: boolean;
     isLoginModalOpen: boolean;
@@ -51,6 +52,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         localStorage.removeItem('user');
     };
 
+    const updateUser = (newUser: User) => {
+        setUser(newUser);
+        localStorage.setItem('user', JSON.stringify(newUser));
+    };
+
     const openLoginModal = () => setIsLoginModalOpen(true);
     const closeLoginModal = () => setIsLoginModalOpen(false);
 
@@ -59,6 +65,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             user,
             token,
             login,
+            updateUser,
             logout,
             isAuthenticated: !!user,
             isLoginModalOpen,
