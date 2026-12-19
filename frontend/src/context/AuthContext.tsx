@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, type ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useState, type ReactNode } from 'react';
 import Cookies from 'js-cookie';
 import { type User } from '../data/Model';
 
@@ -16,26 +16,26 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const readStoredSession = (): { token: string | null; user: User | null } => {
+    const storedToken = Cookies.get('token');
+    const storedUser = localStorage.getItem('user');
+    if (!storedToken || !storedUser) {
+        return { token: null, user: null };
+    }
+    try {
+        return { token: storedToken, user: JSON.parse(storedUser) as User };
+    } catch {
+        Cookies.remove('token');
+        localStorage.removeItem('user');
+        return { token: null, user: null };
+    }
+};
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [user, setUser] = useState<User | null>(null);
-    const [token, setToken] = useState<string | null>(null);
+    const [initialSession] = useState(readStoredSession);
+    const [user, setUser] = useState<User | null>(initialSession.user);
+    const [token, setToken] = useState<string | null>(initialSession.token);
     const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-
-    useEffect(() => {
-        const storedToken = Cookies.get('token');
-        const storedUser = localStorage.getItem('user');
-
-        if (storedToken && storedUser) {
-            setToken(storedToken);
-            try {
-                setUser(JSON.parse(storedUser));
-            } catch (e) {
-                console.error("Failed to parse user from local storage", e);
-                Cookies.remove('token');
-                localStorage.removeItem('user');
-            }
-        }
-    }, []);
 
     const login = (newToken: string, newUser: User) => {
         setToken(newToken);

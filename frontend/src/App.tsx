@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ConfigProvider, theme } from 'antd';
+import { App as AntApp, ConfigProvider, theme } from 'antd';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import HomePage from './pages/HomePage';
@@ -40,8 +40,9 @@ const App: React.FC = () => {
                 },
             }}
         >
-            <AuthProvider>
-                <Routes>
+            <AntApp>
+                <AuthProvider>
+                    <Routes>
                     {/* Admin Routes */}
                     <Route element={<AdminRoute />}>
                         <Route path="admin" element={<AdminLayout />}>
@@ -63,10 +64,11 @@ const App: React.FC = () => {
                         <Route path="*" element={<Navigate to="/" replace />} />
                     </Route>
                     <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-                <LoginModal />
-                <Outlet />
-            </AuthProvider>
+                    </Routes>
+                    <LoginModal />
+                    <Outlet />
+                </AuthProvider>
+            </AntApp>
         </ConfigProvider>
     );
 };

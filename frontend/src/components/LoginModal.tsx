@@ -1,58 +1,55 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Form, Input, Button, message, theme } from 'antd';
+import { App, Modal, Form, Input, Button, theme } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useAuth } from '../context/AuthContext';
 import authService from '../services/authService';
 
+interface AuthFormValues {
+    username: string;
+    password: string;
+    confirmPassword?: string;
+}
+
 const LoginModal: React.FC = () => {
     const { isLoginModalOpen, closeLoginModal, login: authContextLogin } = useAuth();
+    const { message } = App.useApp();
     const [activeTab, setActiveTab] = useState<'login' | 'register'>('login');
-    const [form] = Form.useForm();
+    const [form] = Form.useForm<AuthFormValues>();
     const [loading, setLoading] = useState(false);
     const { token } = theme.useToken();
 
-    // Reset form when modal opens or tab changes
     useEffect(() => {
         if (isLoginModalOpen) {
             form.resetFields();
         }
     }, [isLoginModalOpen, activeTab, form]);
 
-    const handleSubmit = async (values: any) => {
+    const handleSubmit = async (values: AuthFormValues) => {
         setLoading(true);
         try {
-            if (activeTab === 'login') {
-                const response = await authService.login({
-                    username: values.username,
-                    password: values.password
-                });
-                
-                if (response.code === 200) {
-                     authContextLogin(response.data.token, response.data.user);
-                     message.success('登录成功！');
-                     closeLoginModal();
-                } else {
-                     message.error(response.message || '登录失败');
-                }
-            } else {
-                // Registration
-                const response = await authService.register({
-                    username: values.username,
-                    password: values.password,
-                    // Optional fields if form has them
-                });
+            const response =
+                activeTab === 'login'
+                    ? await authService.login({
+                        username: values.username,
+                        password: values.password,
+                    })
+                    : await authService.register({
+                        username: values.username,
+                        password: values.password,
+                    });
 
-                if (response.code === 200) {
-                    message.success('注册成功！已自动登录');
-                    authContextLogin(response.data.token, response.data.user);
-                    closeLoginModal();
-                } else {
-                    message.error(response.message || '注册失败');
-                }
+            if (response.code === 200) {
+                authContextLogin(response.data.token, response.data.user);
+                message.success(activeTab === 'login' ? '登录成功！' : '注册成功！已自动登录');
+                closeLoginModal();
+            } else {
+                message.error(response.message || (activeTab === 'login' ? '登录失败' : '注册失败'));
             }
-        } catch (error: any) {
-            console.error('Operation failed:', error);
-            message.error(error.message || '操作失败，请重试');
+        } catch (error) {
+            const errorMessage =
+                (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+                '操作失败，请重试';
+            message.error(errorMessage);
         } finally {
             setLoading(false);
         }
@@ -60,19 +57,22 @@ const LoginModal: React.FC = () => {
 
     return (
         <Modal
+            className="auth-modal"
             title={null}
             footer={null}
             open={isLoginModalOpen}
             onCancel={closeLoginModal}
             width={400}
-            destroyOnClose={true}
+            destroyOnHidden
             centered
         >
-             <div style={{ textAlign: 'center', marginBottom: 24 }}>
-                <h2 style={{ margin: 0, color: token.colorPrimary }}>AniComGo</h2>
-                <p style={{ color: token.colorTextSecondary }}>{activeTab === 'login' ? '欢迎回来' : '创建新账号'}</p>
+            <div className="auth-header">
+                <h2 style={{ color: token.colorPrimary }}>AniComGo</h2>
+                <p style={{ color: token.colorTextSecondary }}>
+                    {activeTab === 'login' ? '欢迎回来' : '创建新账号'}
+                </p>
             </div>
-            
+
             <Form
                 form={form}
                 name="auth_form"
@@ -83,16 +83,30 @@ const LoginModal: React.FC = () => {
             >
                 <Form.Item
                     name="username"
-                    rules={[{ required: true, message: '请输入用户名' }]}
+                    rules={[
+                        { required: true, message: '请输入用户名' },
+                        ...(activeTab === 'register'
+                            ? [{ min: 3, max: 50, message: '用户名长度需在 3 到 50 个字符之间' }]
+                            : []),
+                    ]}
                 >
-                    <Input prefix={<UserOutlined />} placeholder="用户名" />
+                    <Input prefix={<UserOutlined />} placeholder="用户名" autoComplete="username" />
                 </Form.Item>
 
                 <Form.Item
                     name="password"
-                    rules={[{ required: true, message: '请输入密码' }]}
+                    rules={[
+                        { required: true, message: '请输入密码' },
+                        ...(activeTab === 'register'
+                            ? [{ min: 6, max: 100, message: '密码长度需在 6 到 100 个字符之间' }]
+                            : []),
+                    ]}
                 >
-                    <Input.Password prefix={<LockOutlined />} placeholder="密码" />
+                    <Input.Password
+                        prefix={<LockOutlined />}
+                        placeholder="密码"
+                        autoComplete={activeTab === 'login' ? 'current-password' : 'new-password'}
+                    />
                 </Form.Item>
 
                 {activeTab === 'register' && (
@@ -111,7 +125,11 @@ const LoginModal: React.FC = () => {
                             }),
                         ]}
                     >
-                        <Input.Password prefix={<LockOutlined />} placeholder="确认密码" />
+                        <Input.Password
+                            prefix={<LockOutlined />}
+                            placeholder="确认密码"
+                            autoComplete="new-password"
+                        />
                     </Form.Item>
                 )}
 
@@ -121,12 +139,18 @@ const LoginModal: React.FC = () => {
                     </Button>
                 </Form.Item>
 
-                 <div style={{ textAlign: 'center' }}>
-                     {activeTab === 'login' ? (
-                        <>还没有账号？ <a onClick={() => setActiveTab('register')}>立即注册</a></>
-                     ) : (
-                        <>已有账号？ <a onClick={() => setActiveTab('login')}>去登录</a></>
-                     )}
+                <div className="auth-switch">
+                    {activeTab === 'login' ? (
+                        <>
+                            <span>还没有账号？</span>
+                            <a onClick={() => setActiveTab('register')}>立即注册</a>
+                        </>
+                    ) : (
+                        <>
+                            <span>已有账号？</span>
+                            <a onClick={() => setActiveTab('login')}>去登录</a>
+                        </>
+                    )}
                 </div>
             </Form>
         </Modal>
