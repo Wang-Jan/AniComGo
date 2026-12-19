@@ -1,0 +1,30 @@
+# Dependencies and build outputs
+node_modules/
+dist/
+dist-ssr/
+target/
+release/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+
+# Local tooling and caches
+.idea/
+*.iml
+.vscode/
+.m2/
+.vite/
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
+
+# Environment variables and runtime data
+.env
+.env.*
+!.env.example
+uploads/
+*.local
